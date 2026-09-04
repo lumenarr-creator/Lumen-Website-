@@ -1,0 +1,252 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHeader from '../components/PageHeader.astro';
+import Icon from '../components/Icon.astro';
+import { site } from '../data/site';
+---
+
+<BaseLayout
+  title="Kontakt"
+  description="Projekt anfragen oder ein kostenloses Erstgespräch mit Lumen vereinbaren."
+>
+  <PageHeader
+    eyebrow="Kontakt"
+    title="Erzählen Sie uns von Ihrem Vorhaben"
+    text="Beschreiben Sie kurz, worum es geht. Wir melden uns in der Regel innerhalb eines Werktags mit einer ersten Einschätzung."
+  />
+
+  <section class="section contact-section">
+    <div class="container contact">
+      <div class="contact__form-wrap card reveal">
+        <!--
+          Netlify Forms: `data-netlify` registriert das Formular beim Build.
+          Ohne Netlify einfach `action` auf den eigenen Endpunkt umstellen.
+        -->
+        <form
+          name="kontakt"
+          method="POST"
+          action="/danke"
+          data-netlify="true"
+          netlify-honeypot="bot-field"
+          class="form"
+        >
+          <input type="hidden" name="form-name" value="kontakt" />
+          <p class="visually-hidden">
+            <label>Bitte leer lassen: <input name="bot-field" tabindex="-1" autocomplete="off" /></label>
+          </p>
+
+          <div class="form__row">
+            <div class="field">
+              <label for="name">Name *</label>
+              <input id="name" name="name" type="text" required autocomplete="name" />
+            </div>
+            <div class="field">
+              <label for="firma">Unternehmen</label>
+              <input id="firma" name="firma" type="text" autocomplete="organization" />
+            </div>
+          </div>
+
+          <div class="form__row">
+            <div class="field">
+              <label for="email">E-Mail *</label>
+              <input id="email" name="email" type="email" required autocomplete="email" />
+            </div>
+            <div class="field">
+              <label for="telefon">Telefon</label>
+              <input id="telefon" name="telefon" type="tel" autocomplete="tel" />
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="budget">Budgetrahmen</label>
+            <select id="budget" name="budget">
+              <option value="">Bitte wählen</option>
+              <option>bis 10.000 €</option>
+              <option>10.000 – 25.000 €</option>
+              <option>25.000 – 50.000 €</option>
+              <option>über 50.000 €</option>
+              <option>noch unklar</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="nachricht">Ihre Nachricht *</label>
+            <textarea id="nachricht" name="nachricht" rows="6" required></textarea>
+          </div>
+
+          <label class="check">
+            <input type="checkbox" name="datenschutz" required />
+            <span>
+              Ich habe die <a href="/datenschutz">Datenschutzerklärung</a> gelesen und
+              stimme der Verarbeitung meiner Daten zu. *
+            </span>
+          </label>
+
+          <button class="btn" type="submit">Anfrage senden</button>
+          <p class="form__note">* Pflichtfeld</p>
+        </form>
+      </div>
+
+      <aside class="contact__aside reveal">
+        <h2>Direkter Draht</h2>
+        <ul class="contact__list">
+          <li>
+            <Icon name="mail" />
+            <a href={`mailto:${site.email}`}>{site.email}</a>
+          </li>
+          <li>
+            <Icon name="phone" />
+            <a href={`tel:${site.phoneHref}`}>{site.phone}</a>
+          </li>
+          <li>
+            <Icon name="pin" />
+            <span>
+              {site.address.street}<br />{site.address.city}<br />{site.address.country}
+            </span>
+          </li>
+        </ul>
+
+        <div class="contact__hours">
+          <h3>Erreichbarkeit</h3>
+          <p>Montag bis Freitag, 9:00 – 18:00 Uhr</p>
+        </div>
+      </aside>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .contact {
+    display: grid;
+    gap: clamp(1.75rem, 4vw, 3rem);
+    grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+    align-items: start;
+  }
+
+  @media (max-width: 880px) {
+    .contact {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .form {
+    display: grid;
+    gap: 1.25rem;
+  }
+
+  .form__row {
+    display: grid;
+    gap: 1.25rem;
+    grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+  }
+
+  .field {
+    display: grid;
+    gap: 0.4rem;
+  }
+
+  .field label {
+    font-size: 0.88rem;
+    font-weight: 600;
+  }
+
+  .field input,
+  .field select,
+  .field textarea {
+    width: 100%;
+    padding: 0.75rem 0.9rem;
+    background: var(--bg);
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-sm);
+    font-size: 0.95rem;
+    transition: border-color 0.18s ease, box-shadow 0.18s ease;
+  }
+
+  .field textarea {
+    resize: vertical;
+    min-height: 8rem;
+  }
+
+  .field input:focus,
+  .field select:focus,
+  .field textarea:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-soft);
+  }
+
+  .check {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.65rem;
+    font-size: 0.88rem;
+    color: var(--text-muted);
+  }
+
+  .check input {
+    margin-top: 0.25rem;
+    accent-color: var(--accent);
+    width: 1rem;
+    height: 1rem;
+    flex: none;
+  }
+
+  .check a {
+    color: var(--accent-strong);
+    text-decoration: underline;
+  }
+
+  .form button {
+    justify-self: start;
+  }
+
+  .form__note {
+    font-size: 0.8rem;
+    color: var(--text-subtle);
+  }
+
+  .contact__aside h2 {
+    font-size: 1.25rem;
+    margin-bottom: 1.25rem;
+  }
+
+  .contact__list {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    gap: 1rem;
+    font-size: 0.96rem;
+  }
+
+  .contact__list li {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    color: var(--text-muted);
+  }
+
+  .contact__list :global(.icon) {
+    color: var(--accent-strong);
+    margin-top: 0.15rem;
+  }
+
+  .contact__list a:hover {
+    color: var(--text);
+  }
+
+  .contact__hours {
+    margin-top: 2rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--line);
+  }
+
+  .contact__hours h3 {
+    font-size: 0.95rem;
+    margin-bottom: 0.35rem;
+  }
+
+  .contact__hours p {
+    color: var(--text-muted);
+    font-size: 0.94rem;
+  }
+</style>

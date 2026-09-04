@@ -1,0 +1,23 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHeader from '../components/PageHeader.astro';
+import Services from '../components/Services.astro';
+import Process from '../components/Process.astro';
+import Faq from '../components/Faq.astro';
+import Cta from '../components/Cta.astro';
+---
+
+<BaseLayout
+  title="Leistungen"
+  description="Strategie, Branding, Webdesign, Entwicklung und SEO – die Leistungen von Lumen im Überblick."
+>
+  <PageHeader
+    eyebrow="Leistungen"
+    title="Strategie, Design und Technik – aus einer Hand"
+    text="Wir übernehmen den kompletten digitalen Auftritt: von der Positionierung über das Design bis zur Entwicklung und laufenden Optimierung."
+  />
+  <Services showHead={false} />
+  <Process />
+  <Faq />
+  <Cta />
+</BaseLayout>

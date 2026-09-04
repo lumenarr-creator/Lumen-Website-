@@ -1,0 +1,44 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout title="Seite nicht gefunden">
+  <section class="section notfound">
+    <div class="container">
+      <p class="eyebrow">Fehler 404</p>
+      <h1>Diese Seite ist uns durchgerutscht</h1>
+      <p class="lead">
+        Der Link ist veraltet oder die Adresse enthält einen Tippfehler. Über die
+        Navigation finden Sie zurück.
+      </p>
+      <div class="btn-row">
+        <a class="btn" href="/">Zur Startseite</a>
+        <a class="btn btn--ghost" href="/kontakt">Kontakt aufnehmen</a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .notfound {
+    padding-block: clamp(4rem, 12vw, 9rem);
+    text-align: center;
+  }
+
+  .notfound .eyebrow {
+    justify-content: center;
+  }
+
+  .notfound h1 {
+    margin-top: 1rem;
+  }
+
+  .notfound .lead {
+    margin: 1.25rem auto 2rem;
+    max-width: 34rem;
+  }
+
+  .notfound .btn-row {
+    justify-content: center;
+  }
+</style>

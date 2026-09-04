@@ -1,0 +1,21 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHeader from '../components/PageHeader.astro';
+import Projects from '../components/Projects.astro';
+import Testimonials from '../components/Testimonials.astro';
+import Cta from '../components/Cta.astro';
+---
+
+<BaseLayout
+  title="Referenzen"
+  description="Ausgewählte Projekte von Lumen – Websites, Shops und Marken mit messbaren Ergebnissen."
+>
+  <PageHeader
+    eyebrow="Referenzen"
+    title="Arbeiten, auf die wir stolz sind"
+    text="Jedes Projekt beginnt mit einer Frage: Was soll die Website eigentlich leisten? Die Antwort steht am Ende in den Zahlen."
+  />
+  <Projects showHead={false} />
+  <Testimonials />
+  <Cta title="Ihr Projekt könnte das nächste sein" />
+</BaseLayout>

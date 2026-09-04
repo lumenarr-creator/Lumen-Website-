@@ -1,0 +1,73 @@
+---
+import { process } from '../data/site';
+---
+
+<section class="section" id="vorgehen">
+  <div class="container">
+    <div class="section-head reveal">
+      <p class="eyebrow">Vorgehen</p>
+      <h2>Vier Schritte, keine Blackbox</h2>
+      <p>
+        Sie wissen jederzeit, woran wir arbeiten, was es kostet und wann es fertig ist.
+      </p>
+    </div>
+
+    <ol class="process">
+      {
+        process.map((item) => (
+          <li class="process__item reveal">
+            <span class="process__step">{item.step}</span>
+            <h3>{item.title}</h3>
+            <p>{item.text}</p>
+          </li>
+        ))
+      }
+    </ol>
+  </div>
+</section>
+
+<style>
+  .process {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: clamp(1.25rem, 3vw, 2rem);
+    grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+    counter-reset: step;
+  }
+
+  .process__item {
+    position: relative;
+    padding-top: 2rem;
+    border-top: 2px solid var(--line);
+  }
+
+  .process__item::before {
+    content: '';
+    position: absolute;
+    top: -2px;
+    left: 0;
+    width: 2.5rem;
+    height: 2px;
+    background: var(--accent);
+  }
+
+  .process__step {
+    display: block;
+    font-size: 0.85rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    color: var(--accent-strong);
+    margin-bottom: 0.75rem;
+  }
+
+  .process__item h3 {
+    margin-bottom: 0.6rem;
+  }
+
+  .process__item p {
+    color: var(--text-muted);
+    font-size: 0.96rem;
+  }
+</style>

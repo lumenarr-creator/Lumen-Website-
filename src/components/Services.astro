@@ -1,0 +1,99 @@
+---
+import Icon from './Icon.astro';
+import { services } from '../data/site';
+
+interface Props {
+  compact?: boolean;
+  showHead?: boolean;
+}
+const { compact = false, showHead = true } = Astro.props;
+---
+
+<section class="section section--soft" id="leistungen">
+  <div class="container">
+    {
+      showHead && (
+        <div class="section-head reveal">
+          <p class="eyebrow">Leistungen</p>
+          <h2>Alles für einen Auftritt, der arbeitet</h2>
+          <p>
+            Von der ersten Idee bis zur laufenden Optimierung – Sie brauchen keine drei
+            Dienstleister, die aufeinander warten.
+          </p>
+        </div>
+      )
+    }
+
+    <div class="grid grid--2">
+      {
+        services.map((service) => (
+          <article class="card service reveal" id={service.id}>
+            <span class="service__icon">
+              <Icon name={service.icon} />
+            </span>
+            <h3>{service.title}</h3>
+            <p>{service.text}</p>
+            {!compact && (
+              <ul class="service__points">
+                {service.points.map((point) => (
+                  <li>
+                    <Icon name="check" class="service__check" />
+                    <span>{point}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </article>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<style>
+  .service__icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 3rem;
+    height: 3rem;
+    border-radius: var(--radius);
+    background: var(--accent-soft);
+    color: var(--accent-strong);
+    margin-bottom: 1.25rem;
+  }
+
+  .service h3 {
+    margin-bottom: 0.6rem;
+  }
+
+  .service p {
+    color: var(--text-muted);
+    font-size: 0.98rem;
+  }
+
+  .service__points {
+    list-style: none;
+    padding: 0;
+    margin: 1.5rem 0 0;
+    display: grid;
+    gap: 0.65rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--line);
+    font-size: 0.93rem;
+  }
+
+  .service__points li {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.6rem;
+  }
+
+  .service__points :global(.service__check) {
+    width: 1.05rem;
+    height: 1.05rem;
+    margin-top: 0.28rem;
+    color: var(--accent-strong);
+    stroke-width: 2.4;
+  }
+</style>

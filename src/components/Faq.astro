@@ -1,0 +1,109 @@
+---
+import { faqs } from '../data/site';
+---
+
+<section class="section section--soft" id="faq">
+  <div class="container faq">
+    <div class="section-head reveal">
+      <p class="eyebrow">Häufige Fragen</p>
+      <h2>Das fragen Kunden am häufigsten</h2>
+      <p>Noch etwas offen? Schreiben Sie uns – wir antworten in der Regel am selben Tag.</p>
+    </div>
+
+    <div class="faq__list reveal">
+      {
+        faqs.map((item, index) => (
+          <details class="faq__item" open={index === 0}>
+            <summary>
+              <span>{item.q}</span>
+              <span class="faq__sign" aria-hidden="true" />
+            </summary>
+            <p>{item.a}</p>
+          </details>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<script
+  type="application/ld+json"
+  set:html={JSON.stringify({
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqs.map((item) => ({
+      '@type': 'Question',
+      name: item.q,
+      acceptedAnswer: { '@type': 'Answer', text: item.a },
+    })),
+  })}
+/>
+
+<style>
+  .faq__list {
+    display: grid;
+    gap: 0.75rem;
+    max-width: 52rem;
+  }
+
+  .faq__item {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 0 1.5rem;
+    transition: border-color 0.2s ease;
+  }
+
+  .faq__item[open] {
+    border-color: var(--line-strong);
+  }
+
+  .faq__item summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-block: 1.15rem;
+    font-weight: 600;
+    cursor: pointer;
+    list-style: none;
+  }
+
+  .faq__item summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .faq__sign {
+    position: relative;
+    flex: none;
+    width: 1rem;
+    height: 1rem;
+  }
+
+  .faq__sign::before,
+  .faq__sign::after {
+    content: '';
+    position: absolute;
+    inset: 50% 0 auto 0;
+    height: 2px;
+    background: var(--accent-strong);
+    border-radius: 2px;
+    transition: transform 0.2s ease;
+  }
+
+  .faq__sign::after {
+    transform: rotate(90deg);
+  }
+
+  .faq__item[open] .faq__sign::after {
+    transform: rotate(0deg);
+  }
+
+  .faq__item p {
+    margin: 0;
+    padding-bottom: 1.35rem;
+    max-width: 46rem;
+    color: var(--text-muted);
+    font-size: 0.97rem;
+  }
+</style>

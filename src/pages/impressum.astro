@@ -1,0 +1,81 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHeader from '../components/PageHeader.astro';
+import { site } from '../data/site';
+---
+
+<BaseLayout title="Impressum" description="Impressum und Anbieterkennzeichnung von Lumen.">
+  <PageHeader eyebrow="Rechtliches" title="Impressum" />
+
+  <section class="section legal">
+    <div class="container">
+      <!-- TODO: Vor dem Livegang durch die echten Unternehmensdaten ersetzen. -->
+      <p class="legal__hint">
+        <strong>Hinweis:</strong> Dies ist ein Platzhalter. Die Angaben müssen vor
+        Veröffentlichung durch die tatsächlichen Unternehmensdaten ersetzt und rechtlich
+        geprüft werden.
+      </p>
+
+      <h2>Angaben gemäß § 5 DDG</h2>
+      <p>
+        {site.name} GmbH<br />
+        {site.address.street}<br />
+        {site.address.city}<br />
+        {site.address.country}
+      </p>
+
+      <h2>Vertreten durch</h2>
+      <p>Jana Meurer, Geschäftsführerin</p>
+
+      <h2>Kontakt</h2>
+      <p>
+        Telefon: {site.phone}<br />
+        E-Mail: <a href={`mailto:${site.email}`}>{site.email}</a>
+      </p>
+
+      <h2>Registereintrag</h2>
+      <p>
+        Eintragung im Handelsregister<br />
+        Registergericht: Amtsgericht Berlin-Charlottenburg<br />
+        Registernummer: HRB 000000
+      </p>
+
+      <h2>Umsatzsteuer-Identifikationsnummer</h2>
+      <p>Gemäß § 27 a Umsatzsteuergesetz: DE000000000</p>
+
+      <h2>Verantwortlich für den Inhalt nach § 18 Abs. 2 MStV</h2>
+      <p>
+        Jana Meurer<br />
+        {site.address.street}, {site.address.city}
+      </p>
+
+      <h2>Streitschlichtung</h2>
+      <p>
+        Wir sind nicht bereit und nicht verpflichtet, an Streitbeilegungsverfahren vor
+        einer Verbraucherschlichtungsstelle teilzunehmen.
+      </p>
+
+      <h2>Haftung für Inhalte</h2>
+      <p>
+        Als Diensteanbieter sind wir für eigene Inhalte auf diesen Seiten nach den
+        allgemeinen Gesetzen verantwortlich. Wir sind jedoch nicht verpflichtet,
+        übermittelte oder gespeicherte fremde Informationen zu überwachen oder nach
+        Umständen zu forschen, die auf eine rechtswidrige Tätigkeit hinweisen.
+      </p>
+
+      <h2>Haftung für Links</h2>
+      <p>
+        Unser Angebot enthält Links zu externen Websites Dritter, auf deren Inhalte wir
+        keinen Einfluss haben. Für die Inhalte der verlinkten Seiten ist stets der
+        jeweilige Anbieter verantwortlich.
+      </p>
+
+      <h2>Urheberrecht</h2>
+      <p>
+        Die durch die Seitenbetreiber erstellten Inhalte und Werke auf diesen Seiten
+        unterliegen dem deutschen Urheberrecht. Beiträge Dritter sind als solche
+        gekennzeichnet.
+      </p>
+    </div>
+  </section>
+</BaseLayout>

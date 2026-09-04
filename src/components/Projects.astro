@@ -1,0 +1,112 @@
+---
+import { projects } from '../data/site';
+
+interface Props {
+  showHead?: boolean;
+}
+const { showHead = true } = Astro.props;
+---
+
+<section class="section section--soft" id="referenzen">
+  <div class="container">
+    {
+      showHead && (
+        <div class="section-head reveal">
+          <p class="eyebrow">Referenzen</p>
+          <h2>Projekte, die Zahlen liefern</h2>
+          <p>
+            Ein Auszug aus unserer Arbeit. Weitere Fallbeispiele zeigen wir gerne im
+            persönlichen Gespräch.
+          </p>
+        </div>
+      )
+    }
+
+    <div class="grid grid--3">
+      {
+        projects.map((project) => (
+          <article class="card project reveal" data-tone={project.tone}>
+            <div class="project__visual" aria-hidden="true">
+              <span>{project.title.charAt(0)}</span>
+            </div>
+            <p class="project__meta">
+              <span>{project.category}</span>
+              <span>{project.year}</span>
+            </p>
+            <h3>{project.title}</h3>
+            <p class="project__text">{project.text}</p>
+            <p class="project__result">{project.result}</p>
+          </article>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<style>
+  .project {
+    display: flex;
+    flex-direction: column;
+    padding: 0;
+    overflow: hidden;
+  }
+
+  .project__visual {
+    display: grid;
+    place-items: center;
+    aspect-ratio: 16 / 9;
+    font-size: 3.5rem;
+    font-weight: 800;
+    color: rgba(255, 255, 255, 0.9);
+    background: linear-gradient(135deg, #2b3350, #0b1020);
+  }
+
+  .project[data-tone='a'] .project__visual {
+    background: linear-gradient(135deg, #f0a500, #b26a00);
+    color: #1a1200;
+  }
+
+  .project[data-tone='b'] .project__visual {
+    background: linear-gradient(135deg, #1f2740, #0b1020);
+  }
+
+  .project[data-tone='c'] .project__visual {
+    background: linear-gradient(135deg, #3d6e6a, #16302f);
+  }
+
+  .project__meta,
+  .project__text,
+  .project h3,
+  .project__result {
+    padding-inline: clamp(1.25rem, 2.5vw, 1.75rem);
+  }
+
+  .project__meta {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-top: 1.5rem;
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-subtle);
+  }
+
+  .project h3 {
+    margin-top: 0.75rem;
+  }
+
+  .project__text {
+    margin-top: 0.6rem;
+    color: var(--text-muted);
+    font-size: 0.95rem;
+    flex: 1;
+  }
+
+  .project__result {
+    margin-block: 1.25rem 1.75rem;
+    font-weight: 700;
+    color: var(--accent-strong);
+  }
+</style>

@@ -1,0 +1,136 @@
+---
+import Logo from './Logo.astro';
+import { site, nav } from '../data/site';
+
+const year = new Date().getFullYear();
+---
+
+<footer class="site-footer">
+  <div class="container site-footer__inner">
+    <div class="site-footer__brand">
+      <a href="/" aria-label="Lumen – zur Startseite"><Logo /></a>
+      <p>{site.description}</p>
+      <ul class="site-footer__social">
+        {
+          site.social.map((item) => (
+            <li>
+              <a href={item.href} rel="noopener noreferrer" target="_blank">
+                {item.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+
+    <div class="site-footer__col">
+      <h2>Navigation</h2>
+      <ul>
+        <li><a href="/">Startseite</a></li>
+        {nav.map((item) => <li><a href={item.href}>{item.label}</a></li>)}
+      </ul>
+    </div>
+
+    <div class="site-footer__col">
+      <h2>Kontakt</h2>
+      <ul>
+        <li><a href={`mailto:${site.email}`}>{site.email}</a></li>
+        <li><a href={`tel:${site.phoneHref}`}>{site.phone}</a></li>
+        <li>{site.address.street}</li>
+        <li>{site.address.city}</li>
+      </ul>
+    </div>
+
+    <div class="site-footer__col">
+      <h2>Rechtliches</h2>
+      <ul>
+        <li><a href="/impressum">Impressum</a></li>
+        <li><a href="/datenschutz">Datenschutz</a></li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="container site-footer__base">
+    <p>© {year} {site.name}. Alle Rechte vorbehalten.</p>
+    <p>Gebaut mit Astro – gehostet auf Netlify.</p>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    background: var(--bg-soft);
+    border-top: 1px solid var(--line);
+    padding-top: clamp(3rem, 6vw, 4.5rem);
+  }
+
+  .site-footer__inner {
+    display: grid;
+    gap: clamp(2rem, 4vw, 3rem);
+    grid-template-columns: minmax(16rem, 1.6fr) repeat(auto-fit, minmax(9rem, 1fr));
+    padding-bottom: 3rem;
+  }
+
+  .site-footer__brand p {
+    margin-top: 1rem;
+    max-width: 30rem;
+    color: var(--text-muted);
+    font-size: 0.95rem;
+  }
+
+  .site-footer__social {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    list-style: none;
+    padding: 0;
+    margin-top: 1.25rem;
+  }
+
+  .site-footer__social a {
+    display: inline-block;
+    padding: 0.4rem 0.9rem;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    transition: border-color 0.18s ease, color 0.18s ease;
+  }
+
+  .site-footer__social a:hover {
+    border-color: var(--accent);
+    color: var(--text);
+  }
+
+  .site-footer__col h2 {
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text-subtle);
+    margin-bottom: 1rem;
+  }
+
+  .site-footer__col ul {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    gap: 0.6rem;
+    font-size: 0.95rem;
+    color: var(--text-muted);
+  }
+
+  .site-footer__col a:hover {
+    color: var(--accent-strong);
+  }
+
+  .site-footer__base {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding-block: 1.5rem;
+    border-top: 1px solid var(--line);
+    font-size: 0.85rem;
+    color: var(--text-subtle);
+  }
+</style>
