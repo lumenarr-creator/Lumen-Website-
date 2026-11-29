@@ -185,9 +185,46 @@ h2{font-family:var(--display);font-weight:800;font-size:21px;text-transform:uppe
 @keyframes up{to{transform:translateY(-40px);opacity:0}}
 
 nav{position:fixed;left:0;right:0;bottom:0;background:color-mix(in srgb,var(--surface) 94%,transparent);backdrop-filter:blur(8px);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px);padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px);z-index:6}
-nav div{max-width:480px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr)}
-nav button{background:none;border:none;padding:14px 2px 12px;font-family:var(--display);font-weight:800;font-size:15px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);border-top:3px solid transparent;margin-top:-1px}
+nav div{max-width:480px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr)}
+nav button{background:none;border:none;padding:14px 2px 12px;font-family:var(--display);font-weight:800;font-size:14px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);border-top:3px solid transparent;margin-top:-1px}
 nav button[aria-current="page"]{color:var(--ink);border-top-color:var(--accent)}
+/* side quests, checkpoints, vision */
+.side .kicker{font-family:var(--mono);font-size:10px;text-transform:uppercase;letter-spacing:.1em;color:var(--c)}
+.gcard.rare{border-width:2px;box-shadow:0 0 22px color-mix(in srgb,var(--c) 45%,transparent);animation:shine 2.4s ease-in-out infinite}
+@keyframes shine{50%{box-shadow:0 0 34px color-mix(in srgb,var(--c) 70%,transparent)}}
+.gcard.gone{opacity:.45;box-shadow:none}
+.gcard .btns{flex-direction:column;gap:6px;flex:none}
+.cpbanner{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:12px;border:1.5px solid #F3E3A0;background:linear-gradient(90deg,rgba(243,227,160,.16),var(--surface));box-shadow:0 0 18px rgba(243,227,160,.25)}
+.cpbanner .main{flex:1;min-width:0}
+.cpbanner b{display:block;font-family:var(--display);font-size:18px;text-transform:uppercase;letter-spacing:.05em}
+.toast{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 12px);z-index:25;width:min(440px,calc(100% - 32px));padding:12px 14px;border-radius:12px;background:var(--surface2);border:1.5px solid var(--xp);box-shadow:0 8px 30px rgba(0,0,0,.5),0 0 20px rgba(255,194,61,.3);display:flex;gap:10px;align-items:center;animation:drop .4s cubic-bezier(.2,1.4,.4,1);cursor:pointer}
+.toast b{display:block;font-family:var(--display);font-size:17px;text-transform:uppercase;letter-spacing:.05em;color:var(--xp)}
+@keyframes drop{from{transform:translate(-50%,-30px);opacity:0}}
+textarea{background:var(--bg2);border:1px solid var(--line);border-radius:8px;padding:9px 10px;width:100%;min-width:0;resize:vertical;line-height:1.45}
+.vision-card{display:flex;flex-direction:column;gap:10px;padding:16px;border-radius:16px;border:1.5px solid #F3E3A0;background:radial-gradient(120% 100% at 50% 0%,rgba(243,227,160,.14),var(--surface) 70%)}
+.vision-card textarea{min-height:140px}
+.cps{display:flex;flex-direction:column;gap:0}
+.cp{display:grid;grid-template-columns:44px 1fr;gap:12px}
+.cp .rail{display:flex;flex-direction:column;align-items:center}
+.cp .node{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-family:var(--display);font-weight:800;font-size:16px;border:2px solid var(--line);background:var(--surface);flex:none}
+.cp .line{flex:1;width:2px;background:var(--line);min-height:12px}
+.cp.reached .node{border-color:var(--xp);color:var(--xp);box-shadow:0 0 12px rgba(255,194,61,.35)}
+.cp.locked .node{border-color:#F3E3A0;background:#F3E3A0;color:#1B1530;box-shadow:0 0 16px rgba(243,227,160,.5)}
+.cp .body{display:flex;flex-direction:column;gap:8px;padding-bottom:18px;min-width:0}
+.cp .head{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.cp .head input{flex:1 1 160px;min-width:0;background:transparent;border:1px solid transparent;border-radius:6px;padding:4px 6px;font-family:var(--display);font-weight:800;font-size:19px;text-transform:uppercase;letter-spacing:.04em}
+.cp .head input:hover,.cp .head input:focus{border-color:var(--line);background:var(--bg2)}
+.pill{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.08em;padding:3px 8px;border-radius:999px;border:1px solid var(--line);color:var(--muted);white-space:nowrap}
+.pill.ok{border-color:#F3E3A0;color:#F3E3A0}
+.pill.go{border-color:var(--xp);color:var(--xp)}
+.cp .sub{display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:12px;color:var(--muted)}
+.cp .sub input{background:var(--bg2);border:1px solid var(--line);border-radius:6px;padding:4px 6px;width:auto}
+.cp .confirmbox{border:1px dashed var(--xp);border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:8px}
+.cp .quote{font-size:14px;border-left:2px solid #F3E3A0;padding-left:10px;color:var(--ink);white-space:pre-wrap;overflow-wrap:anywhere}
+.speed{width:100%;border-collapse:collapse;font-size:13px}
+.speed td,.speed th{text-align:left;padding:6px 4px;border-bottom:1px solid var(--line)}
+.speed th{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:600}
+.speed td{font-family:var(--mono);font-variant-numeric:tabular-nums}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 
@@ -212,6 +249,11 @@ nav button[aria-current="page"]{color:var(--ink);border-top-color:var(--accent)}
       <div class="risk" id="risk"></div>
     </div>
     <div class="week" id="weekStrip"></div>
+    <div id="cpBanner"></div>
+    <div class="block">
+      <div class="hline"><h2>Side Quests</h2><span class="label" id="sideHint"></span></div>
+      <div class="cards" id="sideList"></div>
+    </div>
     <div class="block">
       <div class="hline"><h2 id="dayLabel">Heute</h2><span class="label" id="dayCount"></span></div>
       <div class="cards" id="dayList"></div>
@@ -250,6 +292,18 @@ nav button[aria-current="page"]{color:var(--ink);border-top-color:var(--accent)}
     <div class="block"><h2>Tagesziele</h2><ul class="list" id="mDay"></ul></div>
     <div class="block"><h2>Wochenziele</h2><ul class="list" id="mWeek"></ul></div>
     <div class="block"><h2>Jahresziele</h2><ul class="list" id="mYear"></ul></div>
+    <div class="block">
+      <h2>Side-Quest-Pool</h2>
+      <p class="note">Daraus tauchen jeden Tag 2 bis 3 zufällige Quests zwischen 8 und 20 Uhr auf, jede nur für ein paar Stunden. Seltene Quests geben doppelte XP. Verpasste Side Quests kosten nichts.</p>
+      <ul class="list" id="mSide"></ul>
+      <form class="form" id="sideForm">
+        <div class="field full"><label class="label" for="sName">Side Quest</label><input id="sName" required maxlength="60" placeholder="z. B. 20 Liegestütze, jetzt" autocomplete="off"></div>
+        <div class="field"><label class="label" for="sArea">Bereich</label><select id="sArea"></select></div>
+        <div class="field"><label class="label" for="sXp">XP</label><input id="sXp" type="number" min="1" max="500" value="15"></div>
+        <div class="field"><label class="label" for="sHours">Zeit zum Erledigen (Std.)</label><input id="sHours" type="number" min="0.5" max="12" step="0.5" value="2"></div>
+        <div class="field" style="justify-content:flex-end"><button class="btn accent" type="submit">Hinzufügen</button></div>
+      </form>
+    </div>
     <div class="tip">
       <b>Faustregeln für faire XP</b>
       <table>
@@ -260,6 +314,31 @@ nav button[aria-current="page"]{color:var(--ink);border-top-color:var(--accent)}
         <tr><td>Jahresziel</td><td>+800–1500</td><td>−300–500</td></tr>
       </table>
       <p class="note" style="margin-top:8px">Der Abzug sollte etwa halb so gross sein wie die Belohnung. Ein perfekter Tag gibt zusätzlich 25 XP plus 3 XP pro Serientag (bis 30).</p>
+    </div>
+  </section>
+
+  <!-- VISION -->
+  <section id="v-vision" hidden>
+    <h1>Vision</h1>
+    <p class="note">Das Spiel endet nie. Level 100 ist dein Zielleben. Auf dem Weg dorthin liegen Checkpoints: Wenn du ein Checkpoint-Level erreichst und im echten Leben wirklich so lebst, bestätigst du ihn. Ab dann fällst du nie mehr unter dieses Level.</p>
+    <div class="vision-card">
+      <h2>Endlevel: Mein Zielleben</h2>
+      <label class="note" for="visionText">Schreib in der Gegenwart, als wäre es schon wahr. Wie sieht ein normaler Tag aus? Wer bist du? Was hast du?</label>
+      <textarea id="visionText" placeholder="Ich wache auf und …"></textarea>
+    </div>
+    <div class="block">
+      <h2>Vision je Bereich</h2>
+      <div class="block" id="visionAreas"></div>
+    </div>
+    <div class="block">
+      <h2>Checkpoints</h2>
+      <p class="note">Beschreib für jeden Checkpoint, wie dein Leben dort aussieht. Level und Zieldatum kannst du anpassen.</p>
+      <div class="cps" id="cpList"></div>
+    </div>
+    <div class="block">
+      <h2>Wie lange dauert das?</h2>
+      <p class="note">Bei etwa 150 XP pro Tag (die meisten Ziele erledigt):</p>
+      <table class="speed" id="speed"></table>
     </div>
   </section>
 
@@ -323,10 +402,12 @@ nav button[aria-current="page"]{color:var(--ink);border-top-color:var(--accent)}
 <nav><div>
   <button data-v="heute" aria-current="page">Heute</button>
   <button data-v="ziele">Ziele</button>
+  <button data-v="vision">Vision</button>
   <button data-v="fortschritt">Werte</button>
   <button data-v="profil">Profil</button>
 </div></nav>
 
+<div class="toast" id="toast" hidden role="status"><div style="flex:1;min-width:0"><b id="toastTitle">Side Quest erschienen</b><span id="toastText"></span></div></div>
 <div class="overlay" id="overlay" hidden>
   <div class="box">
     <div class="sub" id="oSub">Level up</div>
@@ -341,6 +422,7 @@ nav button[aria-current="page"]{color:var(--ink);border-top-color:var(--accent)}
 /* ================= Grundlagen ================= */
 const LS_KEY="lumi-v2";
 const BONUS=25;
+const FAITH="#F3E3A0";
 const AREA_COLORS=["#FF5E5E","#4D8DFF","#A66BFF","#3FD08A","#FFB13D","#FF6FB5","#3FD0E0","#C6D94A"];
 const OLD_COLORS=["#D9463B","#3E7BD6","#8D55D0","#2F9A6A","#D98A1A","#C2408A","#2E9FB0","#7A8A2E"];
 const pad=n=>String(n).padStart(2,"0");
@@ -361,7 +443,7 @@ function defaults(){
   const dl=defaultDeadline();
   const g=(name,area,period,xp,pen,target=1)=>({id:uidGen(),name,area,period,xp,pen,target,since:TODAY,...(period==="year"?{deadline:dl}:{})});
   return {v:3,name:"Lumi",player:"",start:TODAY,seenLevel:1,
-    areas:[{id:"koerper",name:"Körper",color:AREA_COLORS[3]},{id:"geist",name:"Geist",color:AREA_COLORS[1]},{id:"wille",name:"Disziplin",color:AREA_COLORS[0]},{id:"business",name:"Business",color:AREA_COLORS[4]},{id:"mental",name:"Mental",color:AREA_COLORS[2]},{id:"sozial",name:"Sozial",color:AREA_COLORS[6]}],
+    areas:[{id:"koerper",name:"Körper",color:AREA_COLORS[3]},{id:"geist",name:"Geist",color:AREA_COLORS[1]},{id:"wille",name:"Disziplin",color:AREA_COLORS[0]},{id:"business",name:"Business",color:AREA_COLORS[4]},{id:"mental",name:"Mental",color:AREA_COLORS[2]},{id:"sozial",name:"Sozial",color:AREA_COLORS[6]},{id:"glaube",name:"Glaube",color:FAITH}],
     goals:[
       g("1 Stunde Training","koerper","day",25,15),
       g("10 Seiten lesen","geist","day",15,8),
@@ -369,6 +451,8 @@ function defaults(){
       g("Weniger als 2 Stunden Social Media","wille","day",15,10),
       g("1 Stunde Deep Work am Business","business","day",25,15),
       g("10 Minuten meditieren","mental","day",10,5),
+      g("Gebet und stille Zeit mit Gott","glaube","day",20,10),
+      g("Gottesdienst besuchen","glaube","week",60,30,1),
       g("Ein langer Lauf","koerper","week",60,30,1),
       g("Stunden Lernen","geist","week",80,40,3),
       g("Kundengespräche","business","week",100,50,2),
@@ -377,7 +461,19 @@ function defaults(){
       g("Halbmarathon laufen","koerper","year",800,250,1),
       g("neue Kunden gewinnen","business","year",1500,500,50)
     ],
-    days:{},weeks:{},prog:{}};
+    days:{},weeks:{},prog:{},side:{},sidePool:defaultPool(),checkpoints:defaultCps(),vision:{text:"",areas:{}}};
+}
+function defaultPool(){
+  const q=(name,area,xp,hours)=>({id:uidGen(),name,area,xp,hours});
+  return [q("20 Liegestütze, jetzt","koerper",15,1),q("Ein grosses Glas Wasser trinken","koerper",5,1),q("15 Minuten Spaziergang ohne Handy","mental",15,3),
+    q("Kalt duschen","wille",20,4),q("Eine Sache erledigen, die du aufschiebst","wille",25,3),q("10 Minuten aufräumen","wille",10,2),
+    q("5 Minuten Dankbarkeit im Gebet","glaube",15,3),q("Einen Bibelvers lesen und darüber nachdenken","glaube",15,4),
+    q("Jemandem eine ehrliche, nette Nachricht schreiben","sozial",15,4),q("Eine Idee für dein Business notieren","business",10,2),
+    q("Etwas Neues lernen und in 3 Sätzen aufschreiben","geist",15,4)];
+}
+function defaultCps(){
+  return [[10,"Fundament"],[20,"Stabil"],[30,"Wachstum"],[40,"Fokus"],[50,"Halbzeit"],[60,"Freiheit"],[70,"Fülle"],[80,"Wirkung"],[90,"Vermächtnis"],[100,"Endlevel: Mein Zielleben"]]
+    .map(([level,title])=>({id:uidGen(),level,title,text:"",date:"",confirmed:null}));
 }
 
 /* ================= Zustand & Speicherung ================= */
@@ -386,7 +482,13 @@ try{S=JSON.parse(localStorage.getItem(LS_KEY))}catch(e){}
 if(!valid(S))S=defaults();
 migrate();
 function valid(x){return x&&typeof x==="object"&&Array.isArray(x.goals)&&Array.isArray(x.areas)&&x.days&&x.weeks&&x.prog&&typeof x.start==="string"}
-function migrate(){S.areas.forEach(a=>{const i=OLD_COLORS.indexOf(a.color);if(i>=0)a.color=AREA_COLORS[i]});if(S.player===undefined)S.player=""}
+function migrate(){
+  S.areas.forEach(a=>{const i=OLD_COLORS.indexOf(a.color);if(i>=0)a.color=AREA_COLORS[i]});
+  if(S.player===undefined)S.player="";
+  if(!S.areas.some(a=>/glaube|gott/i.test(a.name)))S.areas.push({id:"glaube",name:"Glaube",color:FAITH});
+  if(!S.side)S.side={};if(!Array.isArray(S.sidePool))S.sidePool=defaultPool();
+  if(!Array.isArray(S.checkpoints))S.checkpoints=defaultCps();if(!S.vision)S.vision={text:"",areas:{}};if(!S.vision.areas)S.vision.areas={};
+}
 
 function save(){
   try{localStorage.setItem(LS_KEY,JSON.stringify(S))}catch(e){}
@@ -469,7 +571,18 @@ function compute(){
     if(p.c>=t){milestones++;ev.push({d:p.h[t-1]||TODAY,xp:g.xp,area:g.area,t:"Jahresziel erreicht: "+g.name})}
     else if(g.deadline<TODAY&&g.pen&&!(g.removed&&g.removed<=g.deadline))ev.push({d:g.deadline,xp:-g.pen,area:g.area,t:"Jahresziel verpasst: "+g.name});
   });
-  const xp=Math.max(0,ev.reduce((a,e)=>a+e.xp,0));
+  let sideDone=0;
+  Object.entries(S.side||{}).forEach(([d,o])=>Object.values(o).forEach(x=>{if(x.s==="done"){sideDone++;ev.push({d,xp:x.xp,area:x.area,t:"Side Quest: "+x.name})}}));
+  // XP chronologisch aufsummieren; gesicherte Checkpoints sind ein Boden, unter den du nie mehr fällst
+  const cps=(S.checkpoints||[]).filter(c=>c.confirmed).map(c=>({d:c.confirmed.date,f:cum(c.level)})).sort((a,b)=>a.d<b.d?-1:1);
+  let runXp=0,ci=0,floor=0;
+  [...ev].sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0).forEach(e=>{
+    while(ci<cps.length&&cps[ci].d<=e.d){floor=Math.max(floor,cps[ci].f);runXp=Math.max(runXp,floor);ci++}
+    runXp=Math.max(floor,runXp+e.xp);
+  });
+  while(ci<cps.length){floor=Math.max(floor,cps[ci].f);ci++}
+  const xp=Math.max(0,floor,runXp);
+  const cpDone=(S.checkpoints||[]).filter(c=>c.confirmed).length;
   const gained=ev.reduce((a,e)=>a+Math.max(0,e.xp),0);
   const areaXp={};S.areas.forEach(a=>areaXp[a.id]=0);
   ev.forEach(e=>{if(e.area&&e.area in areaXp)areaXp[e.area]+=e.xp});
@@ -481,14 +594,16 @@ function compute(){
   const yLoss=ev.filter(e=>e.d===YESTERDAY&&e.xp<0).reduce((a,e)=>a+e.xp,0);
   const risk=dayGoals.filter(g=>active(g,TODAY)&&!(S.days[TODAY]||[]).includes(g.id)).reduce((a,g)=>a+g.pen,0);
   const L=levelFrom(xp);
-  return {ev,xp,gained,cur:run,best,perfect,comeback,weeksAll,milestones,areaXp,ratings,ovr,yLoss,risk,dayStatus,...L};
+  return {ev,xp,floor,sideDone,cpDone,gained,cur:run,best,perfect,comeback,weeksAll,milestones,areaXp,ratings,ovr,yLoss,risk,dayStatus,...L};
 }
 
 /* ================= Level & Ränge ================= */
-const need=l=>100+(l-1)*50;
-function levelFrom(xp){let l=1;while(xp>=need(l)){xp-=need(l);l++}return {l,into:xp,need:need(l)}}
+const MAXL=100;
+const need=l=>Math.round((130*Math.pow(l,.78)+70)/10)*10;
+const cum=L=>{let c=0;for(let l=1;l<L;l++)c+=need(l);return c};
+function levelFrom(xp){let l=1;while(l<MAXL&&xp>=need(l)){xp-=need(l);l++}return {l,into:xp,need:need(l)}}
 const TIERS=[{n:"Eisen",c:"#9AA0AA"},{n:"Bronze",c:"#D08A4E"},{n:"Silber",c:"#C9D3E2"},{n:"Gold",c:"#F5C64F"},{n:"Platin",c:"#5FE0CF"},{n:"Diamant",c:"#6FA8FF"},{n:"Titan",c:"#B57BFF"},{n:"Legende",c:"#FF5E6E"}];
-const LV_PER=3, MAXR=TIERS.length*3-1;
+const LV_PER=4, MAXR=TIERS.length*3-1;
 function rankOf(l){const r=Math.min(MAXR,Math.floor((l-1)/LV_PER));return rankByIndex(r)}
 function rankByIndex(r){const t=Math.floor(r/3),d=r%3;return {r,t,d,name:TIERS[t].n+" "+ROM[d],c:TIERS[t].c,from:r*LV_PER+1,to:r===MAXR?null:r*LV_PER+LV_PER}}
 const areaLevel=x=>({l:Math.floor(x/250)+1,p:(x%250)/2.5});
@@ -512,9 +627,9 @@ function hexIcon(color,fill){return `<svg viewBox="0 0 24 26" class="hex" aria-h
 /* ================= Charakter ================= */
 const STAGES=[
   {name:"Funke",from:1,c:["#FFF3B0","#FFC23D","#FF8A2A"]},
-  {name:"Flamme",from:5,c:["#FFF1C2","#FF9F2E","#F0511E"]},
-  {name:"Feuer",from:10,c:["#FFFFFF","#FFB347","#D93A1E"]},
-  {name:"Sonne",from:20,c:["#FFFFFF","#FFE27A","#FF8C1A"]}];
+  {name:"Flamme",from:8,c:["#FFF1C2","#FF9F2E","#F0511E"]},
+  {name:"Feuer",from:25,c:["#FFFFFF","#FFB347","#D93A1E"]},
+  {name:"Sonne",from:50,c:["#FFFFFF","#FFE27A","#FF8C1A"]}];
 const stageOf=l=>STAGES.reduce((s,x,i)=>l>=x.from?i:s,0);
 function charSVG(stage,mood){
   const st=STAGES[stage],sc=[.62,.78,.92,1][stage],id="g"+(svgN++);
@@ -549,6 +664,8 @@ const ACH=[
   {n:"Visionär",c:"#4D8DFF",d:"{v} Jahres-Meilensteine",v:[1,3,8],get:C=>C.milestones},
   {n:"Allrounder",c:"#3FD0E0",d:"Alle Bereiche ab {v}",v:[60,75,90],get:C=>{const r=Object.values(C.ratings);return r.length&&C.xp>0?Math.min(...r):0}},
   {n:"XP-Jäger",c:"#F5C64F",d:"{v} XP verdient",v:[1000,10000,50000],get:C=>C.gained},
+  {n:"Abenteurer",c:"#7CE0A0",d:"{v} Side Quests erledigt",v:[1,10,50],get:C=>C.sideDone},
+  {n:"Manifestiert",c:"#F3E3A0",d:"{v} Checkpoints gesichert",v:[1,3,6],get:C=>C.cpDone},
   {n:"Aufsteiger",c:"#FF6FB5",d:"Rang {v} erreicht",v:[3,9,15],label:v=>TIERS[v/3].n,get:C=>rankOf(C.l).r}
 ];
 function achBadge(a,tier){
@@ -564,7 +681,8 @@ function achBadge(a,tier){
 let C=null;
 function renderAll(){
   C=compute();
-  renderHeader();renderToday();renderManage();
+  renderHeader();renderToday();renderSide();renderCpBanner();renderManage();
+  if(!$("v-vision").hidden)renderVision();
   if(!$("v-fortschritt").hidden)renderProgress();
   if(!$("v-profil").hidden)renderProfile();
   checkLevel();
@@ -574,7 +692,9 @@ function renderHeader(){
   $("hEm").innerHTML=emblem(R.t,R.d);
   $("hLvl").textContent=C.l;$("hRank").textContent=R.name;$("hRank").style.color=R.c;
   $("hBar").style.width=(100*C.into/C.need)+"%";
-  $("hXp").textContent=`${C.into} / ${C.need} XP`;$("hNext").textContent=`${C.need-C.into} XP bis Level ${C.l+1}`;
+  $("hXp").textContent=C.l>=MAXL?`${C.xp.toLocaleString("de-CH")} XP`:`${C.into} / ${C.need} XP`;
+  $("hNext").textContent=C.l>=MAXL?"Endlevel erreicht":`${C.need-C.into} XP bis Level ${C.l+1}`;
+  if(C.l>=MAXL)$("hBar").style.width="100%";
 }
 const todayGoals=()=>S.goals.filter(g=>g.period==="day"&&active(g,TODAY));
 function doneCount(){const t=todayGoals();return [t.filter(g=>(S.days[TODAY]||[]).includes(g.id)).length,t.length]}
@@ -649,6 +769,61 @@ function renderToday(){
   });
 }
 
+/* ---- Side Quests ---- */
+function hashStr(s){let h=2166136261;for(const ch of s){h^=ch.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0}
+function rng(seed){return()=>{seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const nowMin=()=>{const d=new Date();return d.getHours()*60+d.getMinutes()};
+const hhmm=m=>pad(Math.floor(m/60))+":"+pad(m%60);
+function spawns(d){
+  const pool=(S.sidePool||[]).filter(q=>!q.removed).sort((a,b)=>a.id<b.id?-1:1);if(!pool.length)return [];
+  const r=rng(hashStr("lumi-"+d)),idx=[...pool.keys()],out=[];
+  const n=Math.min(pool.length,2+(r()<.5?1:0));
+  for(let i=0;i<n;i++){const q=pool[idx.splice(Math.floor(r()*idx.length),1)[0]],at=480+Math.floor(r()*720),rare=r()<.15;
+    out.push({q,at,until:Math.min(1439,at+Math.round((q.hours||2)*60)),rare,xp:q.xp*(rare?2:1)})}
+  return out.sort((a,b)=>a.at-b.at);
+}
+const announced=new Set();let firstSide=true;
+function renderSide(){
+  const list=spawns(TODAY),st=(S.side||{})[TODAY]||{},now=nowMin(),wrap=$("sideList");wrap.innerHTML="";
+  let hidden=0;
+  list.forEach(s=>{
+    const x=st[s.q.id];
+    if(now<s.at&&!x){hidden++;return}
+    const A=area(s.q.area),open=!x&&now<s.until,expired=!x&&now>=s.until,c=s.rare?"#FFD24A":A.color;
+    if(open&&!announced.has(s.q.id)){announced.add(s.q.id);if(!firstSide||now-s.at<=15)toast(s)}
+    const el=document.createElement("div");el.className="gcard side"+(s.rare?" rare":"")+(x&&x.s==="done"?" done":"")+(expired||(x&&x.s==="skip")?" gone":"");
+    el.style.setProperty("--c",c);el.style.cursor="default";el.id="sq-"+s.q.id;
+    const left=s.until-now,lt=left>=60?Math.floor(left/60)+" Std. "+(left%60)+" Min.":left+" Min.";
+    el.innerHTML=`${hexIcon(c,!!x&&x.s==="done")}<div class="main"><span class="kicker">${s.rare?"Seltene Side Quest":"Side Quest"} · ${hhmm(s.at)} Uhr</span><span class="name">${esc(s.q.name)}</span><span class="meta"><span>${esc(A.name)}</span><span class="plus">+${s.xp}</span>${open?`<span>noch ${lt}</span>`:x&&x.s==="done"?'<span class="badge-done">erledigt</span>':x&&x.s==="skip"?"<span>abgelehnt</span>":"<span>abgelaufen</span>"}</span></div>${open?'<div class="btns"><button class="btn accent small sq-do">Erledigt</button><button class="btn ghost small sq-no">Ablehnen</button></div>':""}`;
+    if(open){
+      const mark=v=>{S.side[TODAY]=S.side[TODAY]||{};S.side[TODAY][s.q.id]=v;save();renderAll()};
+      el.querySelector(".sq-do").onclick=e=>{floatXp(e.target,"+"+s.xp+" XP");mark({s:"done",xp:s.xp,area:s.q.area,name:s.q.name})};
+      el.querySelector(".sq-no").onclick=()=>mark({s:"skip"});
+    }
+    wrap.appendChild(el);
+  });
+  firstSide=false;
+  $("sideHint").textContent=hidden?`${hidden} ${hidden===1?"weitere taucht":"weitere tauchen"} heute noch auf`:list.length?"keine weiteren heute":"";
+  if(!wrap.children.length)wrap.innerHTML=list.length?'<div class="empty">Noch keine Side Quest aufgetaucht. Halte die Augen offen.</div>':'<div class="empty">Der Side-Quest-Pool ist leer. Füll ihn im Tab „Ziele“.</div>';
+}
+let toastT=null;
+function toast(s){
+  $("toastTitle").textContent=s.rare?"Seltene Side Quest!":"Side Quest erschienen";
+  $("toastText").textContent=`${s.q.name} · +${s.xp} XP`;$("toast").hidden=false;
+  clearTimeout(toastT);toastT=setTimeout(()=>$("toast").hidden=true,7000);
+}
+$("toast").onclick=()=>{$("toast").hidden=true;showTab("heute");$("sideList").scrollIntoView({behavior:"smooth",block:"center"})};
+setInterval(renderSide,30000);
+
+/* ---- Checkpoint-Hinweis ---- */
+function renderCpBanner(){
+  const cp=[...S.checkpoints].sort((a,b)=>a.level-b.level).find(c=>!c.confirmed&&C.l>=c.level);
+  const el=$("cpBanner");
+  if(!cp){el.innerHTML="";return}
+  el.innerHTML=`<div class="cpbanner"><div class="main"><span class="label" style="color:#F3E3A0">Checkpoint erreicht · Level ${cp.level}</span><b>${esc(cp.title)}</b><span class="note">Lebst du im echten Leben schon so? Dann sichere ihn.</span></div><button class="btn small" id="cpGo">Ansehen</button></div>`;
+  $("cpGo").onclick=()=>{showTab("vision");setTimeout(()=>{const t=document.getElementById("cp-"+cp.id);t&&t.scrollIntoView({behavior:"smooth",block:"center"})},50)};
+}
+
 /* ---- Ziele verwalten ---- */
 let editId=null,armedDelete=null;
 function renderManage(){
@@ -661,6 +836,14 @@ function renderManage(){
     row.querySelector("button").onclick=()=>{if(used)return;if(armedDelete!=="a"+a.id){armedDelete="a"+a.id;renderManage();return}S.areas=S.areas.filter(x=>x!==a);armedDelete=null;save();renderAll()};
     al.appendChild(row);
   });
+  const sa=$("sArea"),scur=sa.value;sa.innerHTML=S.areas.map(a=>`<option value="${esc(a.id)}">${esc(a.name)}</option>`).join("");if(scur&&S.areas.some(a=>a.id===scur))sa.value=scur;
+  const ms=$("mSide");ms.innerHTML="";
+  const pool=S.sidePool.filter(q=>!q.removed);
+  if(!pool.length)ms.innerHTML='<li class="row"><span class="note">Keine Side Quests im Pool.</span></li>';
+  pool.forEach(q=>{const A=area(q.area),li=document.createElement("li");li.className="row";
+    li.innerHTML=`<div class="main"><span class="name">${esc(q.name)}</span><span class="meta"><span class="dot" style="background:${esc(A.color)}"></span>${esc(A.name)} · <span class="plus">+${q.xp}</span> · ${q.hours} Std. Zeit</span></div><button class="btn ghost small">${armedDelete==="s"+q.id?"Sicher?":"Löschen"}</button>`;
+    li.querySelector("button").onclick=()=>{if(armedDelete!=="s"+q.id){armedDelete="s"+q.id;renderManage();return}q.removed=TODAY;armedDelete=null;save();renderAll()};
+    ms.appendChild(li)});
   const sel=$("gArea"),cur=sel.value;sel.innerHTML=S.areas.map(a=>`<option value="${esc(a.id)}">${esc(a.name)}</option>`).join("");if(cur&&S.areas.some(a=>a.id===cur))sel.value=cur;
   const per={day:"mDay",week:"mWeek",year:"mYear"};
   Object.entries(per).forEach(([p,id])=>{
@@ -695,7 +878,10 @@ $("goalForm").onsubmit=e=>{
   if(editId)Object.assign(S.goals.find(g=>g.id===editId),data);else S.goals.push({id:uidGen(),period:p,since:TODAY,...data});
   resetForm();save();renderAll();
 };
-$("areaForm").onsubmit=e=>{e.preventDefault();const v=$("newArea").value.trim();if(!v)return;S.areas.push({id:"a"+uidGen(),name:v,color:AREA_COLORS[S.areas.length%AREA_COLORS.length]});$("newArea").value="";save();renderAll()};
+$("sideForm").onsubmit=e=>{e.preventDefault();const name=$("sName").value.trim();if(!name)return;
+  S.sidePool.push({id:uidGen(),name,area:$("sArea").value,xp:Math.max(1,Math.round(+$("sXp").value||10)),hours:Math.max(.5,+$("sHours").value||2)});
+  $("sName").value="";save();renderAll()};
+$("areaForm").onsubmit=e=>{e.preventDefault();const v=$("newArea").value.trim();if(!v)return;S.areas.push({id:"a"+uidGen(),name:v,color:/glaube|gott/i.test(v)?FAITH:AREA_COLORS[S.areas.length%AREA_COLORS.length]});$("newArea").value="";save();renderAll()};
 
 /* ---- Werte / Fortschritt ---- */
 function renderRadar(){
@@ -721,6 +907,44 @@ function renderProgress(){
     if(k===TODAY)el.classList.add("today");el.title=k;h.appendChild(el)}
   const log=[...C.ev].sort((a,b)=>a.d<b.d?1:a.d>b.d?-1:0).slice(0,40);
   $("log").innerHTML=log.length?log.map(e=>`<li><span><span class="d">${esc(e.d.slice(5).split("-").reverse().join("."))}</span>${esc(e.t)}</span><span class="${e.xp<0?"minus":"plus"}">${e.xp>0?"+":"−"}${Math.abs(e.xp)}</span></li>`).join(""):'<li><span class="note">Noch keine XP. Erledige dein erstes Ziel.</span></li>';
+}
+
+/* ---- Vision & Checkpoints ---- */
+function renderVision(){
+  if($("v-vision").contains(document.activeElement)&&document.activeElement.matches("input,textarea"))return; // nicht beim Tippen neu zeichnen
+  $("visionText").value=S.vision.text||"";
+  const va=$("visionAreas");va.innerHTML="";
+  S.areas.forEach(a=>{const f=document.createElement("div");f.className="field";
+    f.innerHTML=`<label class="label" for="va-${esc(a.id)}" style="color:${esc(a.color)}">${esc(a.name)}</label><textarea id="va-${esc(a.id)}" rows="2" placeholder="So sieht ${esc(a.name)} in meinem Zielleben aus …"></textarea>`;
+    const t=f.querySelector("textarea");t.value=S.vision.areas[a.id]||"";t.oninput=()=>{S.vision.areas[a.id]=t.value;save()};va.appendChild(f)});
+  const list=$("cpList");list.innerHTML="";
+  const cps=[...S.checkpoints].sort((a,b)=>a.level-b.level);
+  cps.forEach((cp,i)=>{
+    const reached=C.l>=cp.level,locked=!!cp.confirmed,el=document.createElement("div");
+    el.className="cp"+(locked?" locked":reached?" reached":"");el.id="cp-"+cp.id;
+    const pill=locked?`<span class="pill ok">Gesichert ${fmtDate(cp.confirmed.date)}</span>`:reached?'<span class="pill go">Erreicht · bestätigen</span>':`<span class="pill">noch ${cp.level-C.l} Level</span>`;
+    el.innerHTML=`<div class="rail"><div class="node">${cp.level===MAXL?"★":cp.level}</div>${i<cps.length-1?'<div class="line"></div>':""}</div>
+      <div class="body"><div class="head"><input id="cpt-${cp.id}" maxlength="40" aria-label="Name des Checkpoints">${pill}</div>
+      <div class="sub"><label for="cpl-${cp.id}">Level</label><input id="cpl-${cp.id}" type="number" min="2" max="100" style="width:64px" ${locked?"disabled":""}><label for="cpd-${cp.id}">Zieldatum</label><input id="cpd-${cp.id}" type="date"></div>
+      <textarea id="cpx-${cp.id}" rows="3" placeholder="So lebe ich bei diesem Checkpoint: …"></textarea>
+      ${locked?(cp.confirmed.note?`<div class="quote">${esc(cp.confirmed.note)}</div>`:""):reached?`<div class="confirmbox"><label class="label" for="cpn-${cp.id}" style="color:var(--xp)">Wie sieht dein Leben gerade wirklich aus?</label><textarea id="cpn-${cp.id}" rows="2" placeholder="Ehrlich. Was davon lebst du heute schon?"></textarea><button class="btn accent" id="cpc-${cp.id}">Ja, so lebe ich. Checkpoint sichern</button><span class="note">Nur bestätigen, wenn es im echten Leben stimmt. Danach kannst du nicht mehr unter Level ${cp.level} fallen.</span></div>`:""}
+      </div>`;
+    const t=el.querySelector("#cpt-"+cp.id),l=el.querySelector("#cpl-"+cp.id),d=el.querySelector("#cpd-"+cp.id),x=el.querySelector("#cpx-"+cp.id);
+    t.value=cp.title;l.value=cp.level;d.value=cp.date||"";x.value=cp.text||"";
+    t.oninput=()=>{cp.title=t.value;save()};x.oninput=()=>{cp.text=x.value;save()};d.onchange=()=>{cp.date=d.value;save()};
+    l.onchange=()=>{const v=Math.max(2,Math.min(100,Math.round(+l.value||cp.level)));cp.level=v;save();l.blur();renderAll()};
+    const c=el.querySelector("#cpc-"+cp.id);
+    if(c)c.onclick=()=>{const n=el.querySelector("#cpn-"+cp.id).value.trim();cp.confirmed={date:TODAY,note:n};c.blur();save();renderAll();cpOverlay(cp)};
+    list.appendChild(el);
+  });
+  $("speed").innerHTML="<tr><th>Level</th><th>XP gesamt</th><th>Dauer</th></tr>"+[5,10,25,50,75,100].map(L=>{const c=cum(L),dd=Math.round(c/150);
+    return `<tr><td>${L}${L===100?" ★":""}</td><td>${c.toLocaleString("de-CH")}</td><td>${dd<60?dd+" Tage":dd<730?Math.round(dd/30)+" Monate":(dd/365).toFixed(1).replace(".",",")+" Jahre"}</td></tr>`}).join("");
+}
+$("visionText").oninput=e=>{S.vision.text=e.target.value;save()};
+function cpOverlay(cp){
+  $("overlay").classList.remove("down");$("oSub").textContent="Checkpoint gesichert";$("oBig").textContent=cp.title;$("oBig").style.color="#F3E3A0";
+  $("oChar").innerHTML=charSVG(stageOf(C.l),"happy");
+  $("oText").textContent=`Du lebst es im echten Leben. Ab jetzt fällst du nie mehr unter Level ${cp.level}.`;$("overlay").hidden=false;
 }
 
 /* ---- Profil ---- */
@@ -755,7 +979,7 @@ function checkLevel(){
   if(up&&rankChanged){$("oSub").textContent="Neuer Rang";$("oBig").textContent=R.name;$("oBig").style.color=R.c;$("oChar").innerHTML=emblem(R.t,R.d)}
   else{$("oSub").textContent=up?(evolved?"Entwicklung":"Level up"):"Level verloren";$("oBig").textContent=up&&evolved?STAGES[stage].name:"Level "+C.l;$("oBig").style.color="";$("oChar").innerHTML=charSVG(stage,up?"happy":"sad")}
   $("oText").textContent=up?(evolved?`${S.name} ist zur ${STAGES[stage].name} geworden.`:rankChanged?`Level ${C.l} erreicht. Du bist jetzt ${R.name}.`:`${need(C.l)} XP bis zum nächsten Level.`)
-    :(rankChanged?`Verpasste Ziele haben dich auf ${R.name} zurückgeworfen. Hol dir den Rang zurück.`:`Verpasste Ziele haben dich XP gekostet. Du bist zurück auf Level ${C.l}.`);
+    :C.floor&&C.xp===C.floor?`Dein gesicherter Checkpoint hält dich auf Level ${C.l}.`:(rankChanged?`Verpasste Ziele haben dich auf ${R.name} zurückgeworfen. Hol dir den Rang zurück.`:`Verpasste Ziele haben dich XP gekostet. Du bist zurück auf Level ${C.l}.`);
   $("overlay").hidden=false;
 }
 $("oClose").onclick=()=>{$("overlay").hidden=true;S.seenLevel=C.l;save()};
@@ -778,11 +1002,13 @@ $("importYes").onclick=()=>{if(!pending)return;S=pending;pending=null;migrate();
 $("importNo").onclick=()=>{pending=null;$("importConfirm").hidden=true};
 
 /* ---- Tabs ---- */
-document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{
-  document.querySelectorAll("nav button").forEach(x=>x.removeAttribute("aria-current"));b.setAttribute("aria-current","page");
-  ["heute","ziele","fortschritt","profil"].forEach(v=>$("v-"+v).hidden=v!==b.dataset.v);
-  if(b.dataset.v==="fortschritt")renderProgress();if(b.dataset.v==="profil")renderProfile();window.scrollTo(0,0);
-});
+function showTab(v){
+  document.querySelectorAll("nav button").forEach(x=>x.toggleAttribute("aria-current",x.dataset.v===v));
+  document.querySelectorAll("nav button[aria-current]").forEach(x=>x.setAttribute("aria-current","page"));
+  ["heute","ziele","vision","fortschritt","profil"].forEach(k=>$("v-"+k).hidden=k!==v);
+  if(v==="fortschritt")renderProgress();if(v==="profil")renderProfile();if(v==="vision")renderVision();window.scrollTo(0,0);
+}
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>showTab(b.dataset.v));
 
 resetForm();renderAll();connectCloud();
 </script>
