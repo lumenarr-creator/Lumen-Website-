@@ -442,7 +442,7 @@ textarea{background:var(--bg2);border:1px solid var(--line);border-radius:8px;pa
 /* ================= Grundlagen ================= */
 const LS_KEY="lumi-v2";
 const BONUS=25;
-const FAITH="#F3E3A0";
+const FAITH="#F3E3A0", MONEY="#C6D94A";
 const AREA_COLORS=["#FF5E5E","#4D8DFF","#A66BFF","#3FD08A","#FFB13D","#FF6FB5","#3FD0E0","#C6D94A"];
 const OLD_COLORS=["#D9463B","#3E7BD6","#8D55D0","#2F9A6A","#D98A1A","#C2408A","#2E9FB0","#7A8A2E"];
 const pad=n=>String(n).padStart(2,"0");
@@ -463,7 +463,7 @@ function defaults(){
   const dl=defaultDeadline();
   const g=(name,area,period,xp,pen,target=1)=>({id:uidGen(),name,area,period,xp,pen,target,since:TODAY,...(period==="year"?{deadline:dl}:{})});
   return {v:3,name:"Lumi",player:"",start:TODAY,seenLevel:1,
-    areas:[{id:"koerper",name:"Körper",color:AREA_COLORS[3]},{id:"geist",name:"Geist",color:AREA_COLORS[1]},{id:"wille",name:"Disziplin",color:AREA_COLORS[0]},{id:"business",name:"Business",color:AREA_COLORS[4]},{id:"mental",name:"Mental",color:AREA_COLORS[2]},{id:"sozial",name:"Sozial",color:AREA_COLORS[6]},{id:"glaube",name:"Glaube",color:FAITH}],
+    areas:[{id:"koerper",name:"Körper",color:AREA_COLORS[3]},{id:"geist",name:"Geist",color:AREA_COLORS[1]},{id:"wille",name:"Disziplin",color:AREA_COLORS[0]},{id:"business",name:"Business",color:AREA_COLORS[4]},{id:"mental",name:"Mental",color:AREA_COLORS[2]},{id:"sozial",name:"Sozial",color:AREA_COLORS[6]},{id:"glaube",name:"Glaube",color:FAITH},{id:"finanzen",name:"Finanzen",color:MONEY}],
     goals:[
       g("1 Stunde Training","koerper","day",25,15),
       g("10 Seiten lesen","geist","day",15,8),
@@ -473,6 +473,9 @@ function defaults(){
       g("10 Minuten meditieren","mental","day",10,5),
       g("Gebet und stille Zeit mit Gott","glaube","day",20,10),
       g("Gottesdienst besuchen","glaube","week",60,30,1),
+      g("Alle Ausgaben eintragen","finanzen","day",10,5),
+      g("Finanz-Check: Konto, Budget, Ziele","finanzen","week",60,30,1),
+      g("Monate mit Sparziel erreicht","finanzen","year",1200,400,12),
       g("Ein langer Lauf","koerper","week",60,30,1),
       g("Stunden Lernen","geist","week",80,40,3),
       g("Kundengespräche","business","week",100,50,2),
@@ -488,7 +491,7 @@ function defaultPool(){
   return [q("20 Liegestütze, jetzt","koerper",15,1),q("Ein grosses Glas Wasser trinken","koerper",5,1),q("15 Minuten Spaziergang ohne Handy","mental",15,3),
     q("Kalt duschen","wille",20,4),q("Eine Sache erledigen, die du aufschiebst","wille",25,3),q("10 Minuten aufräumen","wille",10,2),
     q("5 Minuten Dankbarkeit im Gebet","glaube",15,3),q("Einen Bibelvers lesen und darüber nachdenken","glaube",15,4),
-    q("Jemandem eine ehrliche, nette Nachricht schreiben","sozial",15,4),q("Eine Idee für dein Business notieren","business",10,2),
+    q("Jemandem eine ehrliche, nette Nachricht schreiben","sozial",15,4),q("Eine Idee für dein Business notieren","business",10,2),q("Ein Abo prüfen oder kündigen","finanzen",15,6),q("Heute nichts Unnötiges kaufen","finanzen",15,10),
     q("Etwas Neues lernen und in 3 Sätzen aufschreiben","geist",15,4)];
 }
 function defaultCps(){
@@ -506,6 +509,7 @@ function migrate(){
   S.areas.forEach(a=>{const i=OLD_COLORS.indexOf(a.color);if(i>=0)a.color=AREA_COLORS[i]});
   if(S.player===undefined)S.player="";
   if(!S.areas.some(a=>/glaube|gott/i.test(a.name)))S.areas.push({id:"glaube",name:"Glaube",color:FAITH});
+  if(!S.areas.some(a=>/finanz|geld/i.test(a.name)))S.areas.push({id:"finanzen",name:"Finanzen",color:MONEY});
   if(!S.side)S.side={};if(!Array.isArray(S.sidePool))S.sidePool=defaultPool();
   if(!Array.isArray(S.checkpoints))S.checkpoints=defaultCps();if(!S.vision)S.vision={text:"",areas:{}};if(!S.vision.areas)S.vision.areas={};
 }
@@ -899,7 +903,7 @@ $("goalForm").onsubmit=e=>{
 $("sideForm").onsubmit=e=>{e.preventDefault();const name=$("sName").value.trim();if(!name)return;
   S.sidePool.push({id:uidGen(),name,area:$("sArea").value,xp:Math.max(1,Math.round(+$("sXp").value||10)),hours:Math.max(.5,+$("sHours").value||2)});
   $("sName").value="";save();renderAll()};
-$("areaForm").onsubmit=e=>{e.preventDefault();const v=$("newArea").value.trim();if(!v)return;S.areas.push({id:"a"+uidGen(),name:v,color:/glaube|gott/i.test(v)?FAITH:AREA_COLORS[S.areas.length%AREA_COLORS.length]});$("newArea").value="";save();renderAll()};
+$("areaForm").onsubmit=e=>{e.preventDefault();const v=$("newArea").value.trim();if(!v)return;S.areas.push({id:"a"+uidGen(),name:v,color:/glaube|gott/i.test(v)?FAITH:/finanz|geld/i.test(v)?MONEY:AREA_COLORS[S.areas.length%AREA_COLORS.length]});$("newArea").value="";save();renderAll()};
 
 /* ---- Werte / Fortschritt ---- */
 function renderRadar(){
