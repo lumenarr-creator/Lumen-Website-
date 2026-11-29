@@ -1,0 +1,657 @@
+<title>Lumi Disziplin</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+/* Layout: one-column phone game UI (max 480px): sticky level header, character stage, goal lists per period; fixed bottom tab bar */
+:root{
+  --bg:#EDEBF2; --surface:#F9F8FB; --ink:#17151F; --muted:#625E70; --line:#D4D0DE;
+  --accent:#E2571C; --accent-ink:#FFFFFF; --xp:#C98500; --loss:#C2312B; --good:#2F7D4F; --cell0:#DCD8E4;
+  --stage:#221D33; --stage-ink:#F4F1FA;
+  --display:"Barlow Condensed","Arial Narrow",Arial,sans-serif;
+  --body:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#110F17; --surface:#1B1824; --ink:#EFECF5; --muted:#9A95A8; --line:#2E2A3A;
+  --accent:#FF7A45; --accent-ink:#1A0C05; --xp:#FFC23D; --loss:#FF6B62; --good:#5CC48A; --cell0:#26222F;
+  --stage:#0A0910; --stage-ink:#F4F1FA; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#110F17; --surface:#1B1824; --ink:#EFECF5; --muted:#9A95A8; --line:#2E2A3A;
+  --accent:#FF7A45; --accent-ink:#1A0C05; --xp:#FFC23D; --loss:#FF6B62; --good:#5CC48A; --cell0:#26222F;
+  --stage:#0A0910; --stage-ink:#F4F1FA; color-scheme:dark}
+
+html,body{height:100%}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.5}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+.app{max-width:480px;margin:0 auto;min-height:100%;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 calc(88px + env(safe-area-inset-bottom,0px))}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+header{position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);z-index:5;padding-block:12px 10px;display:flex;flex-direction:column;gap:6px;border-bottom:1px solid var(--line)}
+.hrow{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.lvl{font-family:var(--display);font-weight:800;font-size:26px;text-transform:uppercase;letter-spacing:.04em;line-height:1}
+.lvl span{color:var(--accent)}
+.title{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;font-weight:600}
+.xpbar{height:10px;background:var(--cell0);border-radius:5px;overflow:hidden}
+.xpbar i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--xp));width:0;transition:width .6s cubic-bezier(.2,.8,.2,1)}
+.xptext{font-family:var(--mono);font-size:11px;color:var(--muted);display:flex;justify-content:space-between;gap:8px}
+
+section{display:flex;flex-direction:column;gap:22px;padding-block:18px}
+.block{display:flex;flex-direction:column;gap:10px}
+h2{font-family:var(--display);font-weight:800;font-size:22px;text-transform:uppercase;letter-spacing:.04em;margin:0;text-wrap:balance}
+h3{font-family:var(--display);font-weight:600;font-size:16px;text-transform:uppercase;letter-spacing:.08em;margin:0;color:var(--muted);display:flex;align-items:center;gap:8px}
+.hline{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.label{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.1em;color:var(--muted)}
+.note{font-size:13px;color:var(--muted);margin:0}
+.dot{width:10px;height:10px;border-radius:50%;display:inline-block;flex:none}
+
+/* character stage */
+.stage{background:radial-gradient(120% 90% at 50% 100%,#3A2A55 0%,var(--stage) 65%);color:var(--stage-ink);border-radius:14px;padding:14px 16px 16px;display:flex;flex-direction:column;align-items:center;gap:6px}
+.stage .top{align-self:stretch;display:flex;justify-content:space-between;gap:8px;font-family:var(--mono);font-size:12px;opacity:.85}
+.char{width:180px;height:180px;max-width:100%}
+.char svg{width:100%;height:100%;overflow:visible}
+.bob{animation:bob 3s ease-in-out infinite}
+.flick{animation:flick 1.6s ease-in-out infinite;transform-origin:100px 185px}
+@keyframes bob{50%{transform:translateY(-6px)}}
+@keyframes flick{50%{transform:scale(1.04,.97)}}
+.speech{background:var(--stage-ink);color:#221D33;border-radius:10px;padding:8px 12px;font-weight:500;font-size:14px;text-align:center;max-width:320px;position:relative}
+.speech::before{content:"";position:absolute;top:-6px;left:50%;margin-left:-6px;border:6px solid transparent;border-top:0;border-bottom-color:var(--stage-ink)}
+.cname{font-family:var(--display);font-weight:800;font-size:20px;text-transform:uppercase;letter-spacing:.08em}
+.cname small{font-family:var(--mono);font-weight:500;font-size:12px;opacity:.7;letter-spacing:0;text-transform:none;margin-left:6px}
+.risk{align-self:stretch;text-align:center;font-family:var(--mono);font-size:12px;color:#FF9A8F}
+
+/* goal rows */
+.list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;border-top:1px solid var(--line)}
+.row{display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--line);padding-block:8px;min-height:52px}
+.row .main{flex:1;min-width:0;display:flex;flex-direction:column}
+.row .name{min-width:0;overflow-wrap:anywhere}
+.row .meta{font-size:12px;color:var(--muted);display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.plus{font-family:var(--mono);color:var(--xp)}
+.minus{font-family:var(--mono);color:var(--loss)}
+.check{appearance:none;width:28px;height:28px;border:2px solid var(--ink);border-radius:7px;flex:none;display:grid;place-items:center;margin:0;cursor:pointer}
+.check:checked{background:var(--accent);border-color:var(--accent)}
+.check:checked::after{content:"";width:7px;height:13px;border:solid var(--accent-ink);border-width:0 3px 3px 0;transform:rotate(45deg) translate(-1px,-1px)}
+.row.done .name{color:var(--muted);text-decoration:line-through}
+.counter{display:flex;align-items:center;gap:6px;flex:none}
+.counter button{width:34px;height:34px;border-radius:8px;border:1px solid var(--line);background:var(--surface);font-size:18px;line-height:1}
+.counter button.inc{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.counter b{font-family:var(--mono);font-weight:500;font-size:13px;min-width:44px;text-align:center}
+.prog{height:5px;background:var(--cell0);border-radius:3px;overflow:hidden;margin-top:4px}
+.prog i{display:block;height:100%;background:var(--accent)}
+.prog.ok i{background:var(--good)}
+.badge-done{font-size:11px;font-weight:600;color:var(--good);text-transform:uppercase;letter-spacing:.08em}
+.empty{color:var(--muted);font-size:14px;padding:12px 0;border-bottom:1px solid var(--line)}
+
+/* forms */
+.form{display:grid;grid-template-columns:1fr 1fr;gap:10px;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px}
+.form .full{grid-column:1/-1}
+.field{display:flex;flex-direction:column;gap:4px;min-width:0}
+.field input,.field select{background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:9px 10px;width:100%;min-width:0}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+.btn{background:var(--ink);color:var(--bg);border:none;border-radius:6px;padding:10px 16px;font-weight:600}
+.btn.accent{background:var(--accent);color:var(--accent-ink)}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn.small{padding:6px 10px;font-size:13px}
+.btn.danger{background:var(--loss);color:#fff}
+.areas{display:flex;flex-direction:column;gap:8px}
+.area-row{display:flex;gap:8px;align-items:center}
+.area-row input{flex:1;min-width:0;background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:8px 10px}
+.tip{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-size:14px}
+.tip table{width:100%;border-collapse:collapse;font-size:13px;margin-top:6px}
+.tip td,.tip th{text-align:left;padding:5px 4px;border-bottom:1px solid var(--line)}
+.tip th{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:600}
+.tip td:not(:first-child){font-family:var(--mono);font-variant-numeric:tabular-nums}
+
+/* progress tab */
+.attrs{display:flex;flex-direction:column;gap:12px}
+.attr .top{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.attr b{font-family:var(--display);font-weight:800;font-size:20px;font-variant-numeric:tabular-nums}
+.attr .mini{height:8px;background:var(--cell0);border-radius:4px;overflow:hidden;margin-top:4px}
+.attr .mini i{display:block;height:100%}
+.evo{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.evo div{display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:8px 4px}
+.evo svg{width:56px;height:56px;overflow:visible}
+.evo .lock svg{filter:brightness(0) opacity(.25)}
+.evo b{font-family:var(--display);font-size:15px;text-transform:uppercase;letter-spacing:.05em}
+.evo small{font-family:var(--mono);font-size:10px;color:var(--muted)}
+.evo .cur{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.stat{background:var(--surface);padding:12px;min-width:0}
+.stat b{display:block;font-family:var(--display);font-weight:800;font-size:28px;line-height:1;font-variant-numeric:tabular-nums}
+.heat-wrap{overflow-x:auto}
+.heat{display:grid;grid-auto-flow:column;grid-template-rows:repeat(7,1fr);gap:4px;width:max-content}
+.heat i{width:18px;height:18px;border-radius:3px;background:var(--cell0)}
+.heat i.l1{background:color-mix(in srgb,var(--accent) 35%,var(--cell0))}
+.heat i.l2{background:color-mix(in srgb,var(--accent) 65%,var(--cell0))}
+.heat i.l3{background:var(--accent)}
+.heat i.miss{background:color-mix(in srgb,var(--loss) 30%,var(--cell0))}
+.heat i.today{outline:2px solid var(--ink);outline-offset:1px}
+.log{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;font-size:14px}
+.log li{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid var(--line)}
+.log li span:first-child{min-width:0;overflow-wrap:anywhere}
+.log .d{font-family:var(--mono);font-size:11px;color:var(--muted);margin-right:8px}
+.store{display:flex;gap:8px;align-items:center;font-size:13px}
+.store .dot{background:var(--muted)}
+.store.cloud .dot{background:var(--good)}
+.store.warn .dot{background:var(--loss)}
+.confirm{border:1px solid var(--loss);border-radius:8px;padding:10px 12px;display:flex;flex-direction:column;gap:8px;font-size:14px}
+
+/* overlay */
+.overlay{position:fixed;inset:0;z-index:20;background:rgba(10,8,16,.88);display:grid;place-items:center;padding:24px max(16px,env(safe-area-inset-right,0px)) 24px max(16px,env(safe-area-inset-left,0px));color:#F4F1FA;text-align:center}
+.overlay .box{display:flex;flex-direction:column;align-items:center;gap:8px;animation:pop .5s cubic-bezier(.2,1.4,.4,1)}
+.overlay .big{font-family:var(--display);font-weight:800;font-size:60px;line-height:.9;text-transform:uppercase;color:#FFC23D}
+.overlay.down .big{color:#FF6B62}
+.overlay .sub{font-family:var(--display);font-weight:600;font-size:22px;text-transform:uppercase;letter-spacing:.1em}
+.overlay p{margin:0;max-width:300px;opacity:.85}
+@keyframes pop{from{transform:scale(.6);opacity:0}}
+.float{position:fixed;z-index:15;font-family:var(--mono);font-weight:500;pointer-events:none;animation:up 1s ease-out forwards}
+@keyframes up{to{transform:translateY(-40px);opacity:0}}
+
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--surface);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px);padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px);z-index:6}
+nav div{max-width:480px;margin:0 auto;display:grid;grid-template-columns:repeat(3,1fr)}
+nav button{background:none;border:none;padding:14px 4px 12px;font-family:var(--display);font-weight:800;font-size:16px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);border-top:3px solid transparent;margin-top:-1px}
+nav button[aria-current="page"]{color:var(--ink);border-top-color:var(--accent)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+
+<div class="app">
+  <header>
+    <div class="hrow"><div class="lvl">Level <span id="hLvl">1</span></div><div class="title" id="hTitle">Anfänger</div></div>
+    <div class="xpbar"><i id="hBar"></i></div>
+    <div class="xptext"><span id="hXp">0 / 100 XP</span><span id="hNext"></span></div>
+  </header>
+
+  <!-- HEUTE -->
+  <section id="v-heute">
+    <div class="stage">
+      <div class="top"><span id="sStreak">0 Tage Serie</span><span id="sToday">0/0 heute</span></div>
+      <div class="char" id="char"></div>
+      <div class="cname"><span id="cName">Lumi</span><small id="cForm">Funke</small></div>
+      <div class="speech" id="speech">Los geht's.</div>
+      <div class="risk" id="risk"></div>
+    </div>
+    <div class="block">
+      <div class="hline"><h2>Heute</h2><span class="label" id="dayLabel"></span></div>
+      <div id="dayList"></div>
+    </div>
+    <div class="block">
+      <div class="hline"><h2>Diese Woche</h2><span class="label" id="weekLabel"></span></div>
+      <ul class="list" id="weekList"></ul>
+    </div>
+    <div class="block">
+      <div class="hline"><h2>Jahresziele</h2><span class="label">Meilensteine bei 25 / 50 / 75 %</span></div>
+      <ul class="list" id="yearList"></ul>
+    </div>
+  </section>
+
+  <!-- ZIELE -->
+  <section id="v-ziele" hidden>
+    <div class="block">
+      <h2>Bereiche</h2>
+      <p class="note">Jeder Bereich sammelt eigene XP und hat ein eigenes Level.</p>
+      <div class="areas" id="areaList"></div>
+      <form class="area-row" id="areaForm"><input id="newArea" placeholder="Neuer Bereich, z. B. Beziehungen" maxlength="30" autocomplete="off"><button class="btn" type="submit">Hinzufügen</button></form>
+    </div>
+
+    <div class="block">
+      <h2 id="formTitle">Neues Ziel</h2>
+      <form class="form" id="goalForm">
+        <div class="field full"><label class="label" for="gName">Ziel</label><input id="gName" required maxlength="60" placeholder="z. B. 30 Minuten Training" autocomplete="off"></div>
+        <div class="field"><label class="label" for="gArea">Bereich</label><select id="gArea"></select></div>
+        <div class="field"><label class="label" for="gPeriod">Zeitraum</label><select id="gPeriod"><option value="day">Täglich</option><option value="week">Wöchentlich</option><option value="year">Jahresziel</option></select></div>
+        <div class="field" id="fTarget"><label class="label" for="gTarget" id="lTarget">Mal pro Woche</label><input id="gTarget" type="number" min="1" max="1000" value="3"></div>
+        <div class="field" id="fDeadline"><label class="label" for="gDeadline">Stichtag</label><input id="gDeadline" type="date"></div>
+        <div class="field"><label class="label" for="gXp">XP bei Erfolg</label><input id="gXp" type="number" min="0" max="10000" value="20"></div>
+        <div class="field"><label class="label" for="gPen">XP-Abzug, wenn verpasst</label><input id="gPen" type="number" min="0" max="10000" value="10"></div>
+        <div class="btns full"><button class="btn accent" type="submit" id="gSave">Ziel anlegen</button><button class="btn ghost" type="button" id="gCancel" hidden>Abbrechen</button></div>
+      </form>
+    </div>
+
+    <div class="block"><h2>Tagesziele</h2><ul class="list" id="mDay"></ul></div>
+    <div class="block"><h2>Wochenziele</h2><ul class="list" id="mWeek"></ul></div>
+    <div class="block"><h2>Jahresziele</h2><ul class="list" id="mYear"></ul></div>
+
+    <div class="tip">
+      <b>Faustregeln für faire XP</b>
+      <table>
+        <tr><th>Zeitraum</th><th>Erfolg</th><th>Abzug</th></tr>
+        <tr><td>Leichtes Tagesziel</td><td>+10</td><td>−5</td></tr>
+        <tr><td>Hartes Tagesziel</td><td>+25</td><td>−15</td></tr>
+        <tr><td>Wochenziel</td><td>+60–120</td><td>−30–60</td></tr>
+        <tr><td>Jahresziel</td><td>+800–1500</td><td>−300–500</td></tr>
+      </table>
+      <p class="note" style="margin-top:8px">Der Abzug sollte etwa halb so gross sein wie die Belohnung. Sonst frisst ein schlechter Tag eine ganze gute Woche. Ein perfekter Tag gibt zusätzlich 25 XP plus 3 XP pro Serientag (bis 30).</p>
+    </div>
+  </section>
+
+  <!-- FORTSCHRITT -->
+  <section id="v-fortschritt" hidden>
+    <div class="stats">
+      <div class="stat"><b id="sCur">0</b><span class="label">Serie</span></div>
+      <div class="stat"><b id="sBest">0</b><span class="label">Rekord</span></div>
+      <div class="stat"><b id="sTotal">0</b><span class="label">XP gesamt</span></div>
+    </div>
+    <div class="block"><h2>Bereiche</h2><div class="attrs" id="attrs"></div></div>
+    <div class="block"><h2>Entwicklung</h2><div class="evo" id="evo"></div></div>
+    <div class="block">
+      <h2>Letzte 16 Wochen</h2>
+      <div class="heat-wrap"><div class="heat" id="heat"></div></div>
+      <p class="note">Orange: Tagesziele erledigt. Rot: ganzer Tag verpasst.</p>
+    </div>
+    <div class="block"><h2>XP-Protokoll</h2><ul class="log" id="log"></ul></div>
+    <div class="block">
+      <h2>Speicherung</h2>
+      <div class="store" id="store"><span class="dot"></span><span id="storeText">Wird geladen …</span></div>
+      <p class="note">Mach ab und zu ein Backup. Die Datei kannst du auf deinem Computer oder in Google Drive ablegen und jederzeit wieder einspielen.</p>
+      <div class="btns">
+        <button class="btn" id="exportBtn">Backup herunterladen</button>
+        <label class="btn ghost" for="importFile" style="cursor:pointer">Backup einspielen</label>
+        <input type="file" id="importFile" accept="application/json,.json" hidden>
+      </div>
+      <div id="importConfirm" class="confirm" hidden>
+        <span id="importText"></span>
+        <div class="btns"><button class="btn danger small" id="importYes">Ersetzen</button><button class="btn ghost small" id="importNo">Abbrechen</button></div>
+      </div>
+      <p class="note" id="ioMsg" aria-live="polite"></p>
+    </div>
+  </section>
+</div>
+
+<nav><div>
+  <button data-v="heute" aria-current="page">Heute</button>
+  <button data-v="ziele">Ziele</button>
+  <button data-v="fortschritt">Fortschritt</button>
+</div></nav>
+
+<div class="overlay" id="overlay" hidden>
+  <div class="box">
+    <div class="sub" id="oSub">Level up</div>
+    <div class="big" id="oBig">Level 2</div>
+    <div class="char" id="oChar"></div>
+    <p id="oText"></p>
+    <button class="btn accent" id="oClose" style="margin-top:8px">Weiter</button>
+  </div>
+</div>
+
+<script>
+/* ================= Grundlagen ================= */
+const LS_KEY="lumi-v2";
+const BONUS=25;
+const AREA_COLORS=["#D9463B","#3E7BD6","#8D55D0","#2F9A6A","#D98A1A","#C2408A","#2E9FB0","#7A8A2E"];
+const pad=n=>String(n).padStart(2,"0");
+const ymd=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+const parse=k=>{const [y,m,d]=k.split("-").map(Number);return new Date(y,m-1,d)};
+const addK=(k,n)=>{const d=parse(k);d.setDate(d.getDate()+n);return ymd(d)};
+const monday=k=>{const d=parse(k);return addK(k,-((d.getDay()+6)%7))};
+const TODAY=ymd(new Date());
+const YESTERDAY=addK(TODAY,-1);
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const uidGen=()=>Math.random().toString(36).slice(2,9);
+const fmtDate=k=>parse(k).toLocaleDateString("de-CH",{day:"2-digit",month:"2-digit",year:"numeric"});
+function defaultDeadline(){const y=new Date().getFullYear();const end=y+"-12-31";return (parse(end)-parse(TODAY))/864e5<60?(y+1)+"-12-31":end}
+
+function defaults(){
+  const dl=defaultDeadline();
+  const g=(name,area,period,xp,pen,target=1)=>({id:uidGen(),name,area,period,xp,pen,target,since:TODAY,...(period==="year"?{deadline:dl}:{})});
+  return {v:2,name:"Lumi",start:TODAY,seenLevel:1,
+    areas:[{id:"koerper",name:"Körper",color:AREA_COLORS[0]},{id:"geist",name:"Geist",color:AREA_COLORS[1]},{id:"wille",name:"Wille",color:AREA_COLORS[2]},{id:"business",name:"Business",color:AREA_COLORS[3]}],
+    goals:[
+      g("30 Minuten Training","koerper","day",20,10),
+      g("10 Seiten lesen","geist","day",15,8),
+      g("Um 6:30 aufstehen","wille","day",15,10),
+      g("Kein Handy in der ersten Stunde","wille","day",10,5),
+      g("1 Stunde Deep Work am Business","business","day",25,15),
+      g("Ein langer Lauf","koerper","week",60,30,1),
+      g("Stunden Lernen","geist","week",80,40,3),
+      g("Wochenplanung am Sonntag","wille","week",60,30,1),
+      g("Kundengespräche","business","week",100,50,2),
+      g("Bücher lesen","geist","year",1000,300,24),
+      g("Halbmarathon laufen","koerper","year",800,250,1),
+      g("Neue Kunden gewinnen","business","year",1500,500,50)
+    ],
+    days:{},weeks:{},prog:{}};
+}
+
+/* ================= Zustand & Speicherung ================= */
+let S=null,db=null,docRef=null,saveTimer=null,writing=false,dirty=false,cloudOk=false;
+try{S=JSON.parse(localStorage.getItem(LS_KEY))}catch(e){}
+if(!valid(S))S=defaults();
+function valid(x){return x&&typeof x==="object"&&Array.isArray(x.goals)&&Array.isArray(x.areas)&&x.days&&x.weeks&&x.prog&&typeof x.start==="string"}
+
+function save(){
+  try{localStorage.setItem(LS_KEY,JSON.stringify(S))}catch(e){}
+  if(!docRef)return;
+  clearTimeout(saveTimer);saveTimer=setTimeout(flush,700);
+}
+async function flush(){
+  saveTimer=null;
+  if(writing){dirty=true;return}
+  writing=true;
+  try{do{dirty=false;await docRef.set(JSON.parse(JSON.stringify(S)))}while(dirty);setStore("cloud","Gespeichert in deinem Claude-Konto. Auf jedem Gerät verfügbar, auf dem du angemeldet bist.")}
+  catch(e){setStore("warn","Cloud-Speichern fehlgeschlagen ("+(e&&e.code||"Fehler")+"). Dein Stand liegt vorerst nur auf diesem Gerät.")}
+  finally{writing=false}
+}
+function setStore(kind,text){const el=$("store");el.className="store "+kind;$("storeText").textContent=text}
+
+async function connectCloud(){
+  const use=window.claude&&window.claude.use;
+  if(!use){setStore("","Nur auf diesem Gerät gespeichert (lokale Datei). Nutze die Backups.");return}
+  const [dbNs,userNs]=await Promise.all([use("db"),use("user")]);
+  if(!dbNs||!userNs){setStore("","Nur auf diesem Gerät gespeichert. Melde dich bei Claude an, damit der Stand in deinem Konto liegt.");return}
+  let id=null;try{id=await userNs.id()}catch(e){}
+  if(!id){setStore("","Nur auf diesem Gerät gespeichert. Melde dich bei Claude an, damit der Stand in deinem Konto liegt.");return}
+  db=dbNs;docRef=db.doc("data/users/"+id+"/state");
+  const t=setTimeout(()=>{if(!cloudOk)setStore("warn","Cloud gerade nicht erreichbar. Änderungen bleiben auf diesem Gerät und werden später gespeichert.")},10000);
+  docRef.onSnapshot(snap=>{
+    if(snap.metadata.fromCache)return;
+    if(!cloudOk){cloudOk=true;clearTimeout(t)}
+    if(snap.metadata.hasPendingWrites||saveTimer||writing)return;
+    if(snap.exists){
+      const remote=snap.data();
+      if(valid(remote)&&JSON.stringify(remote)!==JSON.stringify(S)){S=JSON.parse(JSON.stringify(remote));try{localStorage.setItem(LS_KEY,JSON.stringify(S))}catch(e){}renderAll(true)}
+      setStore("cloud","Gespeichert in deinem Claude-Konto. Auf jedem Gerät verfügbar, auf dem du angemeldet bist.");
+    }else{
+      flush(); // erster Start: lokalen Stand in die Cloud übernehmen
+    }
+  },e=>{clearTimeout(t);setStore("warn","Cloud nicht verfügbar ("+(e&&e.code||"Fehler")+"). Gespeichert nur auf diesem Gerät.")});
+}
+
+/* ================= Regeln: XP berechnen ================= */
+const active=(g,d)=>g.since<=d&&(!g.removed||d<g.removed);
+const firstWeek=since=>{const m=monday(since);return ((parse(since).getDay()+6)%7)<=2?m:addK(m,7)};
+const area=id=>S.areas.find(a=>a.id===id)||{id,name:"Ohne Bereich",color:"#888"};
+
+function compute(){
+  const ev=[];let run=0,best=0;const dayStatus={};
+  const dayGoals=S.goals.filter(g=>g.period==="day");
+  for(let d=S.start;d<=TODAY;d=addK(d,1)){
+    const act=dayGoals.filter(g=>active(g,d));if(!act.length)continue;
+    const done=S.days[d]||[];let all=true,n=0;
+    act.forEach(g=>{
+      if(done.includes(g.id)){n++;ev.push({d,xp:g.xp,area:g.area,t:g.name})}
+      else{all=false;if(d<TODAY&&g.pen)ev.push({d,xp:-g.pen,area:g.area,t:g.name+" verpasst"})}
+    });
+    dayStatus[d]=n/act.length;
+    if(all){run++;best=Math.max(best,run);ev.push({d,xp:BONUS+Math.min(run,10)*3,t:"Perfekter Tag, Serie "+run})}
+    else if(d<TODAY)run=0;
+  }
+  const wk=S.goals.filter(g=>g.period==="week");
+  for(let w=monday(S.start);w<=TODAY;w=addK(w,7)){
+    const end=addK(w,7),ended=end<=TODAY;
+    wk.forEach(g=>{
+      if(w<firstWeek(g.since)||(g.removed&&g.removed<=w))return;
+      const c=(S.weeks[w]||{})[g.id]||0;
+      if(c>=g.target)ev.push({d:addK(w,6)<TODAY?addK(w,6):TODAY,xp:g.xp,area:g.area,t:"Woche: "+g.name});
+      else if(ended&&g.pen&&!(g.removed&&g.removed<end))ev.push({d:addK(w,6),xp:-g.pen,area:g.area,t:"Woche verpasst: "+g.name+" ("+c+"/"+g.target+")"});
+    });
+  }
+  S.goals.filter(g=>g.period==="year").forEach(g=>{
+    const p=S.prog[g.id]||{c:0,h:[]},t=g.target;
+    if(t>=4)for(let i=1;i<=3;i++){const need=Math.ceil(t*i/4);if(p.c>=need&&need<t)ev.push({d:p.h[need-1]||TODAY,xp:Math.round(g.xp*.1),area:g.area,t:g.name+": "+i*25+" %"})}
+    if(p.c>=t)ev.push({d:p.h[t-1]||TODAY,xp:g.xp,area:g.area,t:"Jahresziel erreicht: "+g.name});
+    else if(g.deadline<TODAY&&g.pen&&!(g.removed&&g.removed<=g.deadline))ev.push({d:g.deadline,xp:-g.pen,area:g.area,t:"Jahresziel verpasst: "+g.name});
+  });
+  const sum=ev.reduce((a,e)=>a+e.xp,0),xp=Math.max(0,sum);
+  const areaXp={};S.areas.forEach(a=>areaXp[a.id]=0);
+  ev.forEach(e=>{if(e.area&&e.area in areaXp)areaXp[e.area]+=e.xp});
+  Object.keys(areaXp).forEach(k=>areaXp[k]=Math.max(0,areaXp[k]));
+  const yLoss=ev.filter(e=>e.d===YESTERDAY&&e.xp<0).reduce((a,e)=>a+e.xp,0);
+  const risk=dayGoals.filter(g=>active(g,TODAY)&&!(S.days[TODAY]||[]).includes(g.id)).reduce((a,g)=>a+g.pen,0);
+  return {ev,xp,cur:run,best,areaXp,yLoss,risk,dayStatus,...levelFrom(xp)};
+}
+
+/* ================= Level, Stufen, Charakter ================= */
+const STAGES=[
+  {name:"Funke",from:1,c:["#FFF3B0","#FFC23D","#FF8A2A"]},
+  {name:"Flamme",from:5,c:["#FFF1C2","#FF9F2E","#F0511E"]},
+  {name:"Feuer",from:10,c:["#FFFFFF","#FFB347","#D93A1E"]},
+  {name:"Sonne",from:20,c:["#FFFFFF","#FFE27A","#FF8C1A"]}];
+const TITLES=[[1,"Anfänger"],[3,"Lehrling"],[5,"Kämpfer"],[8,"Krieger"],[12,"Veteran"],[16,"Meister"],[20,"Legende"],[30,"Unaufhaltsam"]];
+const stageOf=l=>STAGES.reduce((s,x,i)=>l>=x.from?i:s,0);
+const titleOf=l=>TITLES.reduce((t,x)=>l>=x[0]?x[1]:t,"");
+const need=l=>100+(l-1)*50;
+function levelFrom(xp){let l=1;while(xp>=need(l)){xp-=need(l);l++}return {l,into:xp,need:need(l)}}
+const areaLevel=x=>({l:Math.floor(x/250)+1,p:(x%250)/2.5});
+
+let svgN=0;
+function charSVG(stage,mood){
+  const st=STAGES[stage],sc=[.62,.78,.92,1][stage],id="g"+(svgN++);
+  const eyeY=mood==="sad"?136:132;
+  const mouth=mood==="happy"?"M88 150 Q100 164 112 150":mood==="sad"?"M89 158 Q100 148 111 158":"M90 153 L110 153";
+  const dim=mood==="sad"?' style="filter:saturate(.45) brightness(.8)"':"";
+  return `<svg viewBox="0 0 200 200" aria-hidden="true"><defs>
+   <radialGradient id="${id}" cx="50%" cy="70%" r="65%"><stop offset="0" stop-color="${st.c[0]}"/><stop offset=".45" stop-color="${st.c[1]}"/><stop offset="1" stop-color="${st.c[2]}"/></radialGradient>
+   <radialGradient id="${id}h" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="${st.c[1]}" stop-opacity=".55"/><stop offset="1" stop-color="${st.c[1]}" stop-opacity="0"/></radialGradient></defs>
+   <g${dim}><ellipse cx="100" cy="190" rx="${48*sc}" ry="6" fill="#000" opacity=".25"/>
+   <g class="bob"><g transform="translate(100 185) scale(${sc}) translate(-100 -185)">
+    ${stage>=3?`<circle cx="100" cy="120" r="98" fill="url(#${id}h)"/><g fill="${st.c[0]}"><circle cx="64" cy="26" r="6"/><circle cx="100" cy="6" r="8"/><circle cx="136" cy="26" r="6"/></g>`:""}
+    <g class="flick">
+    ${stage>=2?`<path d="M100 8 C140 55 178 90 172 138 C166 178 132 196 100 196 C68 196 34 178 28 138 C22 90 60 55 100 8Z" fill="${st.c[2]}" opacity=".45"/>`:""}
+    ${stage>=1?`<path d="M48 140 C30 132 24 116 30 102 C38 116 46 122 56 124Z M152 140 C170 132 176 116 170 102 C162 116 154 122 144 124Z" fill="${st.c[2]}"/>`:""}
+    <path d="M100 30 C130 70 160 95 155 135 C150 170 125 185 100 185 C75 185 50 170 45 135 C40 95 70 70 100 30Z" fill="url(#${id})"/>
+    <path d="M100 92 C114 112 126 126 124 146 C122 164 112 172 100 172 C88 172 78 164 76 146 C74 126 86 112 100 92Z" fill="${st.c[0]}" opacity=".55"/>
+    </g>
+    <ellipse cx="86" cy="${eyeY}" rx="6" ry="${mood==="happy"?8:7}" fill="#1E1428"/><ellipse cx="114" cy="${eyeY}" rx="6" ry="${mood==="happy"?8:7}" fill="#1E1428"/>
+    <circle cx="88" cy="${eyeY-3}" r="2" fill="#fff"/><circle cx="116" cy="${eyeY-3}" r="2" fill="#fff"/>
+    <path d="${mouth}" fill="none" stroke="#1E1428" stroke-width="4" stroke-linecap="round"/>
+    ${mood==="happy"?'<circle cx="74" cy="148" r="5" fill="#FF5A7A" opacity=".45"/><circle cx="126" cy="148" r="5" fill="#FF5A7A" opacity=".45"/>':""}
+   </g></g></g></svg>`;
+}
+
+/* ================= Rendering ================= */
+let C=null;
+function renderAll(fromRemote){
+  C=compute();
+  renderHeader();renderToday();renderManage();
+  if(!$("v-fortschritt").hidden)renderProgress();
+  checkLevel();
+}
+function renderHeader(){
+  $("hLvl").textContent=C.l;$("hTitle").textContent=titleOf(C.l);
+  $("hBar").style.width=(100*C.into/C.need)+"%";
+  $("hXp").textContent=`${C.into} / ${C.need} XP`;$("hNext").textContent=`noch ${C.need-C.into} bis Level ${C.l+1}`;
+}
+function todayGoals(){return S.goals.filter(g=>g.period==="day"&&active(g,TODAY))}
+function mood(){
+  const t=todayGoals(),n=t.filter(g=>(S.days[TODAY]||[]).includes(g.id)).length;
+  if(t.length&&n===t.length)return "happy";
+  if(C.yLoss<0&&n===0)return "sad";
+  if(n===0&&new Date().getHours()>=18)return "sad";
+  return n>0?"happy":"neutral";
+}
+function speech(){
+  const t=todayGoals(),n=t.filter(g=>(S.days[TODAY]||[]).includes(g.id)).length;
+  if(t.length&&n===t.length)return "Alle Tagesziele erledigt. So werde ich stärker.";
+  if(C.yLoss<0&&n===0)return `Gestern haben wir ${-C.yLoss} XP verloren. Heute holen wir sie zurück.`;
+  if(n===0)return new Date().getHours()>=18?"Es wird spät. Ich werde schwächer. Noch ist Zeit.":"Neuer Tag. Erstes Ziel, jetzt.";
+  if(t.length-n===1)return "Nur noch eins. Zieh es durch.";
+  return `${n} von ${t.length}. Ich spüre die Energie.`;
+}
+function renderToday(){
+  const stage=stageOf(C.l),t=todayGoals(),done=S.days[TODAY]||[];
+  $("sStreak").textContent=`Serie: ${C.cur} ${C.cur===1?"Tag":"Tage"}`;
+  $("sToday").textContent=`${t.filter(g=>done.includes(g.id)).length}/${t.length} heute`;
+  $("char").innerHTML=charSVG(stage,mood());
+  $("cName").textContent=S.name;$("cForm").textContent=STAGES[stage].name;
+  $("speech").textContent=speech();
+  $("risk").textContent=C.risk?`Um Mitternacht drohen −${C.risk} XP für offene Tagesziele`:"";
+  $("dayLabel").textContent=parse(TODAY).toLocaleDateString("de-CH",{weekday:"long",day:"numeric",month:"long"});
+
+  // Tagesziele nach Bereich
+  const wrap=$("dayList");wrap.innerHTML="";
+  if(!t.length)wrap.innerHTML='<div class="empty">Noch keine Tagesziele. Lege sie im Tab „Ziele“ an.</div>';
+  S.areas.forEach(a=>{
+    const gs=t.filter(g=>g.area===a.id);if(!gs.length)return;
+    const box=document.createElement("div");box.className="block";box.style.gap="4px";
+    box.innerHTML=`<h3><span class="dot" style="background:${esc(a.color)}"></span>${esc(a.name)}</h3>`;
+    const ul=document.createElement("ul");ul.className="list";
+    gs.forEach(g=>{
+      const on=done.includes(g.id),li=document.createElement("li");li.className="row"+(on?" done":"");
+      li.innerHTML=`<input type="checkbox" class="check" id="d-${g.id}" ${on?"checked":""} aria-label="${esc(g.name)} erledigt"><label class="main" for="d-${g.id}"><span class="name">${esc(g.name)}</span><span class="meta"><span class="plus">+${g.xp}</span>${g.pen?`<span class="minus">−${g.pen} wenn verpasst</span>`:""}</span></label>`;
+      li.querySelector("input").onchange=e=>{
+        const arr=new Set(S.days[TODAY]||[]);e.target.checked?arr.add(g.id):arr.delete(g.id);S.days[TODAY]=[...arr];
+        if(e.target.checked)floatXp(e.target,"+"+g.xp+" XP",true);
+        save();renderAll();
+      };
+      ul.appendChild(li);
+    });
+    box.appendChild(ul);wrap.appendChild(box);
+  });
+
+  // Woche
+  const w=monday(TODAY),left=(parse(addK(w,7))-parse(TODAY))/864e5;
+  $("weekLabel").textContent=left===1?"endet heute um Mitternacht":`noch ${left} Tage`;
+  const wl=$("weekList");wl.innerHTML="";
+  const wg=S.goals.filter(g=>g.period==="week"&&!g.removed);
+  if(!wg.length)wl.innerHTML='<li class="empty">Keine Wochenziele.</li>';
+  wg.forEach(g=>{
+    const c=(S.weeks[w]||{})[g.id]||0,ok=c>=g.target,counts=w>=firstWeek(g.since);
+    const li=document.createElement("li");li.className="row";
+    li.innerHTML=`<div class="main"><span class="name">${g.target>1?g.target+"× ":""}${esc(g.name)}</span><span class="meta"><span class="dot" style="background:${esc(area(g.area).color)}"></span>${esc(area(g.area).name)} <span class="plus">+${g.xp}</span>${g.pen?`<span class="minus">−${g.pen}</span>`:""}${counts?"":"<span>zählt ab nächster Woche</span>"}${ok?'<span class="badge-done">geschafft</span>':""}</span><div class="prog ${ok?"ok":""}"><i style="width:${Math.min(100,c/g.target*100)}%"></i></div></div><div class="counter"><button class="dec" aria-label="Eins weniger">−</button><b>${c}/${g.target}</b><button class="inc" aria-label="Eins mehr">+</button></div>`;
+    const setC=v=>{S.weeks[w]=S.weeks[w]||{};S.weeks[w][g.id]=Math.max(0,v);save();renderAll()};
+    li.querySelector(".inc").onclick=e=>{if(c+1===g.target&&counts)floatXp(e.target,"+"+g.xp+" XP",true);setC(c+1)};
+    li.querySelector(".dec").onclick=()=>c>0&&setC(c-1);
+    wl.appendChild(li);
+  });
+
+  // Jahr
+  const yl=$("yearList");yl.innerHTML="";
+  const yg=S.goals.filter(g=>g.period==="year"&&!g.removed);
+  if(!yg.length)yl.innerHTML='<li class="empty">Keine Jahresziele.</li>';
+  yg.forEach(g=>{
+    const p=S.prog[g.id]||{c:0,h:[]},ok=p.c>=g.target,over=g.deadline<TODAY;
+    const li=document.createElement("li");li.className="row";
+    li.innerHTML=`<div class="main"><span class="name">${g.target>1?g.target+" ":""}${esc(g.name)}</span><span class="meta"><span class="dot" style="background:${esc(area(g.area).color)}"></span>${esc(area(g.area).name)} · bis ${fmtDate(g.deadline)} <span class="plus">+${g.xp}</span>${g.pen?`<span class="minus">−${g.pen}</span>`:""}${ok?'<span class="badge-done">erreicht</span>':over?'<span class="minus">abgelaufen</span>':""}</span><div class="prog ${ok?"ok":""}"><i style="width:${Math.min(100,p.c/g.target*100)}%"></i></div></div><div class="counter"><button class="dec" aria-label="Eins weniger">−</button><b>${p.c}/${g.target}</b><button class="inc" aria-label="Eins mehr">+</button></div>`;
+    li.querySelector(".inc").onclick=e=>{if(over&&!ok)return;const q={c:p.c+1,h:[...p.h,TODAY]};S.prog[g.id]=q;if(q.c===g.target)floatXp(e.target,"+"+g.xp+" XP",true);save();renderAll()};
+    li.querySelector(".dec").onclick=()=>{if(p.c<1)return;S.prog[g.id]={c:p.c-1,h:p.h.slice(0,-1)};save();renderAll()};
+    yl.appendChild(li);
+  });
+}
+
+/* ---- Ziele verwalten ---- */
+let editId=null,armedDelete=null;
+function renderManage(){
+  // Bereiche
+  const al=$("areaList");al.innerHTML="";
+  S.areas.forEach(a=>{
+    const used=S.goals.some(g=>g.area===a.id&&!g.removed);
+    const row=document.createElement("div");row.className="area-row";
+    row.innerHTML=`<span class="dot" style="background:${esc(a.color)}"></span><input id="a-${esc(a.id)}" value="${esc(a.name)}" maxlength="30" aria-label="Name des Bereichs"><button class="btn ghost small" ${used?"disabled title='Bereich hat noch Ziele'":""}>${armedDelete==="a"+a.id?"Sicher?":"Löschen"}</button>`;
+    row.querySelector("input").onchange=e=>{const v=e.target.value.trim();if(v){a.name=v;save();renderAll()}};
+    row.querySelector("button").onclick=()=>{if(used)return;if(armedDelete!=="a"+a.id){armedDelete="a"+a.id;renderManage();return}S.areas=S.areas.filter(x=>x!==a);armedDelete=null;save();renderAll()};
+    al.appendChild(row);
+  });
+  const sel=$("gArea"),cur=sel.value;sel.innerHTML=S.areas.map(a=>`<option value="${esc(a.id)}">${esc(a.name)}</option>`).join("");if(cur)sel.value=cur;
+  // Listen
+  const per={day:"mDay",week:"mWeek",year:"mYear"};
+  Object.entries(per).forEach(([p,id])=>{
+    const ul=$(id);ul.innerHTML="";
+    const gs=S.goals.filter(g=>g.period===p&&!g.removed);
+    if(!gs.length)ul.innerHTML='<li class="empty">Keine Ziele.</li>';
+    gs.forEach(g=>{
+      const li=document.createElement("li");li.className="row";
+      const freq=p==="day"?"jeden Tag":p==="week"?`${g.target}× pro Woche`:`${g.target} bis ${fmtDate(g.deadline)}`;
+      li.innerHTML=`<div class="main"><span class="name">${esc(g.name)}</span><span class="meta"><span class="dot" style="background:${esc(area(g.area).color)}"></span>${esc(area(g.area).name)} · ${freq} · <span class="plus">+${g.xp}</span> <span class="minus">−${g.pen}</span></span></div><div class="btns"><button class="btn ghost small e">Bearbeiten</button><button class="btn ghost small x">${armedDelete===g.id?"Sicher?":"Löschen"}</button></div>`;
+      li.querySelector(".e").onclick=()=>startEdit(g);
+      li.querySelector(".x").onclick=()=>{if(armedDelete!==g.id){armedDelete=g.id;renderManage();return}g.removed=TODAY;armedDelete=null;if(editId===g.id)resetForm();save();renderAll()};
+      ul.appendChild(li);
+    });
+  });
+}
+function syncForm(){
+  const p=$("gPeriod").value;
+  $("fTarget").hidden=p==="day";$("fDeadline").hidden=p!=="year";
+  $("lTarget").textContent=p==="week"?"Mal pro Woche":"Anzahl bis Stichtag";
+}
+function startEdit(g){
+  editId=g.id;$("formTitle").textContent="Ziel bearbeiten";$("gSave").textContent="Speichern";$("gCancel").hidden=false;
+  $("gName").value=g.name;$("gArea").value=g.area;$("gPeriod").value=g.period;$("gPeriod").disabled=true;
+  $("gTarget").value=g.target;$("gDeadline").value=g.deadline||defaultDeadline();$("gXp").value=g.xp;$("gPen").value=g.pen;
+  syncForm();$("goalForm").scrollIntoView({behavior:"smooth",block:"center"});
+}
+function resetForm(){
+  editId=null;$("goalForm").reset();$("gPeriod").disabled=false;$("formTitle").textContent="Neues Ziel";$("gSave").textContent="Ziel anlegen";$("gCancel").hidden=true;
+  $("gDeadline").value=defaultDeadline();syncForm();
+}
+$("gPeriod").onchange=()=>{const p=$("gPeriod").value;$("gXp").value=p==="day"?20:p==="week"?80:1000;$("gPen").value=p==="day"?10:p==="week"?40:300;$("gTarget").value=p==="week"?3:p==="year"?12:1;syncForm()};
+$("gCancel").onclick=resetForm;
+$("goalForm").onsubmit=e=>{
+  e.preventDefault();
+  const name=$("gName").value.trim();if(!name)return;
+  const p=$("gPeriod").value,num=(id,min)=>Math.max(min,Math.round(+$(id).value||0));
+  const data={name,area:$("gArea").value,xp:num("gXp",0),pen:num("gPen",0),target:p==="day"?1:num("gTarget",1)};
+  if(p==="year")data.deadline=$("gDeadline").value||defaultDeadline();
+  if(editId){Object.assign(S.goals.find(g=>g.id===editId),data)}
+  else S.goals.push({id:uidGen(),period:p,since:TODAY,...data});
+  resetForm();save();renderAll();
+};
+$("areaForm").onsubmit=e=>{
+  e.preventDefault();const v=$("newArea").value.trim();if(!v)return;
+  S.areas.push({id:"a"+uidGen(),name:v,color:AREA_COLORS[S.areas.length%AREA_COLORS.length]});$("newArea").value="";save();renderAll();
+};
+
+/* ---- Fortschritt ---- */
+function renderProgress(){
+  $("sCur").textContent=C.cur;$("sBest").textContent=C.best;$("sTotal").textContent=C.xp.toLocaleString("de-CH");
+  $("attrs").innerHTML=S.areas.map(a=>{const x=C.areaXp[a.id]||0,al=areaLevel(x);
+    return `<div class="attr"><div class="top"><span><span class="dot" style="background:${esc(a.color)}"></span> ${esc(a.name)}</span><span class="label">${x} XP · <b>Lvl ${al.l}</b></span></div><div class="mini"><i style="width:${al.p}%;background:${esc(a.color)}"></i></div></div>`}).join("");
+  const st=stageOf(C.l);
+  $("evo").innerHTML=STAGES.map((s,i)=>`<div class="${i===st?"cur":i>st?"lock":""}">${charSVG(i,"neutral")}<b>${i>st?"???":s.name}</b><small>ab Lvl ${s.from}</small></div>`).join("");
+  const h=$("heat");h.innerHTML="";const dow=(parse(TODAY).getDay()+6)%7,start=addK(TODAY,-(15*7+dow));
+  for(let i=0;i<=15*7+dow;i++){const k=addK(start,i),r=C.dayStatus[k],el=document.createElement("i");
+    if(r!==undefined){if(r>=1)el.className="l3";else if(r>=.6)el.className="l2";else if(r>0)el.className="l1";else if(k<TODAY)el.className="miss"}
+    if(k===TODAY)el.classList.add("today");el.title=k;h.appendChild(el)}
+  const log=[...C.ev].sort((a,b)=>a.d<b.d?1:a.d>b.d?-1:0).slice(0,40);
+  $("log").innerHTML=log.length?log.map(e=>`<li><span><span class="d">${esc(e.d.slice(5).split("-").reverse().join("."))}</span>${esc(e.t)}</span><span class="${e.xp<0?"minus":"plus"}">${e.xp>0?"+":"−"}${Math.abs(e.xp)}</span></li>`).join(""):'<li><span class="note">Noch keine XP. Erledige dein erstes Ziel.</span></li>';
+}
+
+/* ---- Level-up / Level verloren ---- */
+function checkLevel(){
+  if(!$("overlay").hidden)return;
+  const seen=S.seenLevel||1;if(C.l===seen)return;
+  const up=C.l>seen,stage=stageOf(C.l),evolved=stageOf(C.l)!==stageOf(seen);
+  $("overlay").classList.toggle("down",!up);
+  $("oSub").textContent=up?(evolved?"Entwicklung":"Level up"):"Level verloren";
+  $("oBig").textContent=up&&evolved?STAGES[stage].name:"Level "+C.l;
+  $("oChar").innerHTML=charSVG(stage,up?"happy":"sad");
+  $("oText").textContent=up?(evolved?`${S.name} ist zur ${STAGES[stage].name} geworden. Titel: ${titleOf(C.l)}.`:`Neuer Titel: ${titleOf(C.l)}. ${need(C.l)} XP bis zum nächsten Level.`)
+    :(evolved?`Verpasste Ziele haben ${S.name} zurück zur ${STAGES[stage].name} geschwächt. Hol dir das Level zurück.`:`Verpasste Ziele haben dich XP gekostet. Du bist zurück auf Level ${C.l}.`);
+  $("overlay").hidden=false;
+}
+$("oClose").onclick=()=>{$("overlay").hidden=true;S.seenLevel=C.l;save()};
+
+function floatXp(el,txt,good){const r=el.getBoundingClientRect(),f=document.createElement("div");f.className="float";f.style.color=good?"var(--xp)":"var(--loss)";f.textContent=txt;f.style.left=Math.min(innerWidth-80,r.right+6)+"px";f.style.top=r.top+"px";document.body.appendChild(f);setTimeout(()=>f.remove(),1000)}
+
+/* ---- Backup ---- */
+$("exportBtn").onclick=async()=>{
+  const data=JSON.stringify(S,null,1),filename=`lumi-backup-${TODAY}.json`;
+  const dl=window.claude&&window.claude.use?await window.claude.use("downloads"):null;
+  if(dl){try{await dl.save({filename,data});$("ioMsg").textContent="Backup gespeichert: "+filename}catch(e){$("ioMsg").textContent=e&&e.code==="declined"?"Download abgebrochen.":"Download nicht möglich ("+(e&&e.code||"Fehler")+")."}return}
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([data],{type:"application/json"}));a.download=filename;document.body.appendChild(a);a.click();a.remove();
+  $("ioMsg").textContent="Backup gespeichert: "+filename;
+};
+let pending=null;
+$("importFile").onchange=e=>{
+  const f=e.target.files[0];if(!f)return;const r=new FileReader();
+  r.onload=()=>{try{const x=JSON.parse(r.result);if(!valid(x))throw 0;pending=x;
+    $("importText").textContent=`Backup mit ${x.goals.filter(g=>!g.removed).length} Zielen gefunden. Es ersetzt deinen aktuellen Stand komplett.`;$("importConfirm").hidden=false;$("ioMsg").textContent=""}
+    catch(_){$("ioMsg").textContent="Diese Datei ist kein gültiges Lumi-Backup."}};
+  r.readAsText(f);e.target.value="";
+};
+$("importYes").onclick=()=>{if(!pending)return;S=pending;pending=null;$("importConfirm").hidden=true;$("ioMsg").textContent="Backup eingespielt.";save();renderAll()};
+$("importNo").onclick=()=>{pending=null;$("importConfirm").hidden=true};
+
+/* ---- Tabs ---- */
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{
+  document.querySelectorAll("nav button").forEach(x=>x.removeAttribute("aria-current"));b.setAttribute("aria-current","page");
+  ["heute","ziele","fortschritt"].forEach(v=>$("v-"+v).hidden=v!==b.dataset.v);
+  if(b.dataset.v==="fortschritt")renderProgress();window.scrollTo(0,0);
+});
+
+resetForm();renderAll();connectCloud();
+</script>
