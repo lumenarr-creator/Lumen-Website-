@@ -101,6 +101,18 @@ h2{font-family:var(--display);font-weight:800;font-size:21px;text-transform:uppe
 .pips button.on{background:var(--c);color:#14111F;border-color:var(--c);font-weight:700}
 .pips button:disabled{cursor:default}
 .chk{display:flex;gap:8px;align-items:center;font-size:14px}
+.jgrid{display:flex;flex-direction:column;gap:12px}
+.jf{--c:#888;display:flex;flex-direction:column;gap:6px;padding:12px;border-radius:12px;background:var(--surface);border:1px solid color-mix(in srgb,var(--c) 45%,var(--line))}
+.jf label{font-family:var(--display);font-weight:800;font-size:16px;text-transform:uppercase;letter-spacing:.05em;color:var(--c);display:flex;justify-content:space-between;gap:8px}
+.jf label small{font-family:var(--body);font-weight:500;font-size:12px;text-transform:none;letter-spacing:0;color:var(--muted)}
+.jf textarea{min-height:76px;background:var(--bg2)}
+.jarch{display:flex;flex-direction:column;gap:10px}
+.jarch .e{--c:#888;border-left:3px solid var(--c);padding:6px 0 6px 12px}
+.jarch .e small{font-family:var(--mono);font-size:11px;color:var(--muted);display:block}
+.jarch .e div{white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 12px;font-size:13px;font-weight:600}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 
 /* goal cards */
 .cards{display:flex;flex-direction:column;gap:10px}
@@ -295,7 +307,8 @@ textarea{background:var(--bg2);border:1px solid var(--line);border-radius:8px;pa
     </div>
     <div class="block" id="journalBox">
       <div class="hline"><h2>Journal</h2><span class="label" id="journalDate"></span></div>
-      <textarea id="journal" rows="6" placeholder="Was hast du heute erlebt? Wofür bist du dankbar? Was lernst du daraus? (ab 30 Zeichen zählt es)"></textarea>
+      <p class="note">Zuerst auf Papier schreiben, dann hier übertragen. Dankbarkeit und Erfolge zählen fürs Tagesziel. Gestern kannst du noch bis Mitternacht nachtragen.</p>
+      <div class="jgrid" id="jgrid"></div>
       <span class="note" id="journalNote"></span>
     </div>
     <div class="block">
@@ -404,6 +417,12 @@ textarea{background:var(--bg2);border:1px solid var(--line);border-radius:8px;pa
       <h2>Letzte 16 Wochen</h2>
       <div class="heat-wrap"><div class="heat" id="heat"></div></div>
       <p class="note">Orange: Tagesziele erledigt. Rot: Tag komplett verpasst.</p>
+    </div>
+    <div class="block">
+      <h2>Journal-Archiv</h2>
+      <p class="note">Alle deine Einträge, sortiert nach Thema. Neueste zuerst.</p>
+      <div class="chips" id="archChips"></div>
+      <div class="jarch" id="archList"></div>
     </div>
     <div class="block"><h2>XP-Protokoll</h2><ul class="log" id="log"></ul></div>
   </section>
@@ -758,7 +777,10 @@ function renderHeader(){
   if(C.l>=MAXL)$("hBar").style.width="100%";
 }
 function isoWeek(k){const d=parse(k);d.setDate(d.getDate()+3-((d.getDay()+6)%7));const w1=new Date(d.getFullYear(),0,4);return 1+Math.round(((d-w1)/864e5-3+((w1.getDay()+6)%7))/7)}
-const dayDone=(g,d)=>g.journal?(((S.journal||{})[d]||"").trim().length>=30):g.target>1?(((S.dc||{})[d]||{})[g.id]||0)>=g.target:(S.days[d]||[]).includes(g.id);
+const JF=[{k:"dank",n:"Dankbarkeit",c:"#F3E3A0",h:"Wofür bin ich heute dankbar? (3 Dinge)",need:true},{k:"erfolg",n:"Erfolge",c:"#4FD18B",h:"Was ist mir heute gelungen, auch Kleines?",need:true},{k:"fehler",n:"Fehler & Lektionen",c:"#FF5E5E",h:"Was lief schief und was lerne ich daraus?"},{k:"idee",n:"Ideen",c:"#4D8DFF",h:"Welche Ideen hatte ich heute?"}];
+const jEntry=d=>{const j=(S.journal||{})[d];return typeof j==="string"?{notiz:j}:(j||{})};
+const jDone=d=>{const j=jEntry(d);if(j.notiz&&j.notiz.trim().length>=30)return true;return JF.filter(f=>f.need).every(f=>(j[f.k]||"").trim().length>=10)};
+const dayDone=(g,d)=>g.journal?jDone(d):g.target>1?(((S.dc||{})[d]||{})[g.id]||0)>=g.target:(S.days[d]||[]).includes(g.id);
 function weekCount(g,w){if(!g.perDay)return (S.weeks[w]||{})[g.id]||0;let c=0;for(let i=0;i<7;i++)if((S.days[addK(w,i)]||[]).includes(g.id))c++;return c}
 const todayGoals=()=>S.goals.filter(g=>g.period==="day"&&active(g,TODAY));
 function doneCount(){const t=todayGoals();return [t.filter(g=>dayDone(g,TODAY)).length,t.length]}
@@ -787,9 +809,7 @@ function renderToday(){
   const vg=S.goals.filter(g=>g.period==="day"&&active(g,VIEW)),vdone=S.days[VIEW]||[],editable=VIEW===TODAY||VIEW===YESTERDAY;
   $("dayLabel").textContent=VIEW===TODAY?"Heute":VIEW===YESTERDAY?"Gestern":parse(VIEW).toLocaleDateString("de-CH",{weekday:"long",day:"numeric",month:"short"});
   $("dayCount").textContent=`${vg.filter(g=>dayDone(g,VIEW)).length} / ${vg.length} erledigt`;
-  const jt=$("journal");if(document.activeElement!==jt)jt.value=(S.journal||{})[VIEW]||"";jt.disabled=!editable;
-  $("journalDate").textContent=parse(VIEW).toLocaleDateString("de-CH",{weekday:"short",day:"numeric",month:"short"});
-  const jl=jt.value.trim().length;$("journalNote").textContent=jl>=30?"Eintrag gespeichert.":jl?`Noch ${30-jl} Zeichen, dann zählt der Eintrag.`:"";
+  renderJournal(editable);
   const vn=$("viewNote");vn.hidden=VIEW===TODAY;vn.className="viewnote"+(editable?" edit":"");
   vn.textContent=VIEW===YESTERDAY?"Gestern vergessen abzuhaken? Du kannst es bis heute Mitternacht nachtragen. Der Abzug fällt dann weg.":"Vergangener Tag. Nur ansehen, nicht mehr änderbar.";
 
@@ -821,7 +841,7 @@ function renderToday(){
       :multi?`<div class="pips">${Array.from({length:g.target},(_,i)=>`<button ${editable?"":"disabled"} class="${i<cnt?"on":""}" data-i="${i}" aria-label="Teil ${i+1}">${i+1}</button>`).join("")}</div>`
       :`<input type="checkbox" id="d-${g.id}" ${on?"checked":""} ${editable?"":"disabled"}>`;
     lab.innerHTML=`${hexIcon(A.color,on)}<span class="main"><span class="name">${esc(g.name)}</span><span class="meta">${meta}</span></span>${ctl}`;
-    if(g.journal)lab.querySelector("button").onclick=()=>{$("journal").focus();$("journalBox").scrollIntoView({behavior:"smooth",block:"center"})};
+    if(g.journal)lab.querySelector("button").onclick=()=>{const t=document.querySelector("#jgrid textarea");t&&t.focus();$("journalBox").scrollIntoView({behavior:"smooth",block:"center"})};
     else if(big)lab.querySelectorAll(".counter button").forEach(b=>b.onclick=()=>{
       if(!editable)return;const nv=Math.max(0,Math.min(g.target,cnt+(b.classList.contains("dec")?-1:+(b.dataset.n||1))));
       S.dc[VIEW]=S.dc[VIEW]||{};S.dc[VIEW][g.id]=nv;if(nv>=g.target&&cnt<g.target)floatXp(b,"+"+g.xp+" XP");save();renderAll()});
@@ -869,7 +889,33 @@ function renderToday(){
 }
 
 let jTimer=null;
-$("journal").oninput=e=>{S.journal=S.journal||{};S.journal[VIEW]=e.target.value;save();clearTimeout(jTimer);jTimer=setTimeout(renderAll,600)};
+let jView=null;
+function renderJournal(editable){
+  $("journalDate").textContent=parse(VIEW).toLocaleDateString("de-CH",{weekday:"short",day:"numeric",month:"short"});
+  const grid=$("jgrid"),j=jEntry(VIEW);
+  if(jView!==VIEW||!grid.children.length){
+    jView=VIEW;grid.innerHTML="";
+    JF.forEach(f=>{const w=document.createElement("div");w.className="jf";w.style.setProperty("--c",f.c);
+      w.innerHTML=`<label for="j-${f.k}">${f.n}<small>${f.need?"Pflicht":"optional"}</small></label><textarea id="j-${f.k}" rows="3" placeholder="${f.h}"></textarea>`;
+      const t=w.querySelector("textarea");t.value=j[f.k]||"";
+      t.oninput=()=>{const cur=jEntry(VIEW);cur[f.k]=t.value;S.journal=S.journal||{};S.journal[VIEW]=cur;save();clearTimeout(jTimer);jTimer=setTimeout(renderAll,600)};
+      grid.appendChild(w)});
+    if(j.notiz){const w=document.createElement("div");w.className="jf";w.innerHTML=`<label>Notiz (alt)</label><div style="white-space:pre-wrap;font-size:14px"></div>`;w.querySelector("div").textContent=j.notiz;grid.appendChild(w)}
+  }
+  grid.querySelectorAll("textarea").forEach(t=>{t.disabled=!editable;const k=t.id.slice(2);if(document.activeElement!==t&&t.value!==(j[k]||""))t.value=j[k]||""});
+  const miss=JF.filter(f=>f.need&&(j[f.k]||"").trim().length<10).map(f=>f.n);
+  $("journalNote").textContent=jDone(VIEW)?"Journal für diesen Tag zählt. Gespeichert.":`Für das Tagesziel fehlt noch: ${miss.join(" und ")} (je ein paar Worte).`;
+}
+let archF="idee";
+function renderArchive(){
+  $("archChips").innerHTML=JF.map(f=>`<button class="chip" data-k="${f.k}" aria-pressed="${archF===f.k}">${f.n}</button>`).join("");
+  $("archChips").querySelectorAll("button").forEach(b=>b.onclick=()=>{archF=b.dataset.k;renderArchive()});
+  const f=JF.find(x=>x.k===archF),days=Object.keys(S.journal||{}).sort().reverse().filter(d=>(jEntry(d)[archF]||"").trim());
+  const box=$("archList");box.innerHTML="";
+  if(!days.length){box.innerHTML=`<p class="note">Noch keine Einträge unter „${f.n}“.</p>`;return}
+  days.slice(0,60).forEach(d=>{const e=document.createElement("div");e.className="e";e.style.setProperty("--c",f.c);
+    e.innerHTML=`<small>${parse(d).toLocaleDateString("de-CH",{weekday:"short",day:"numeric",month:"short",year:"numeric"})}</small><div></div>`;e.querySelector("div").textContent=jEntry(d)[archF];box.appendChild(e)});
+}
 
 /* ---- Side Quests ---- */
 function hashStr(s){let h=2166136261;for(const ch of s){h^=ch.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0}
@@ -1007,7 +1053,7 @@ function renderRadar(){
   $("radar").innerHTML=`<svg viewBox="0 0 340 340" role="img" aria-label="Bewertung je Bereich, Gesamt ${C.ovr}"><defs><radialGradient id="rg"><stop offset="0" stop-color="#FF7A45" stop-opacity=".45"/><stop offset="1" stop-color="#FFC23D" stop-opacity=".18"/></radialGradient><filter id="glow"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>${grid}${axes}<polygon points="${data}" fill="url(#rg)" stroke="#FFC23D" stroke-width="2" filter="url(#glow)"/>${dots}${labels}<text x="${cx}" y="${cy+14}" text-anchor="middle" font-family="Barlow Condensed,Arial Narrow,sans-serif" font-weight="800" font-size="56" fill="#EEECF7">${C.ovr}</text><text x="${cx}" y="${cy+32}" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="10" letter-spacing="2" fill="#8E8AA6">OVR</text></svg>`;
 }
 function renderProgress(){
-  renderRadar();
+  renderRadar();renderArchive();
   $("ratings").innerHTML=S.areas.map(a=>{const al=areaLevel(C.areaXp[a.id]||0);
     return `<div class="rcard" style="--c:${esc(a.color)}">${hexIcon(a.color,true)}<div style="min-width:0"><b>${C.ratings[a.id]}</b><small>${esc(a.name)}</small><span class="lv">Lvl ${al.l} · ${C.areaXp[a.id]||0} XP</span></div></div>`}).join("");
   $("sCur").textContent=C.cur;$("sBest").textContent=C.best;$("sTotal").textContent=C.xp.toLocaleString("de-CH");
