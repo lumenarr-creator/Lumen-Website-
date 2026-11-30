@@ -96,6 +96,11 @@ h2{font-family:var(--display);font-weight:800;font-size:21px;text-transform:uppe
 .viewnote{font-size:13px;padding:8px 12px;border-radius:8px;border:1px dashed var(--line);color:var(--muted)}
 .viewnote.edit{border-color:var(--xp);color:var(--xp)}
 .gcard.ro{cursor:default}
+.pips{display:flex;gap:6px;flex:none}
+.pips button{width:30px;height:30px;border-radius:8px;border:2px solid color-mix(in srgb,var(--c) 70%,transparent);background:transparent;font-family:var(--mono);font-size:10px;color:var(--muted);padding:0}
+.pips button.on{background:var(--c);color:#14111F;border-color:var(--c);font-weight:700}
+.pips button:disabled{cursor:default}
+.chk{display:flex;gap:8px;align-items:center;font-size:14px}
 
 /* goal cards */
 .cards{display:flex;flex-direction:column;gap:10px}
@@ -124,7 +129,7 @@ h2{font-family:var(--display);font-weight:800;font-size:21px;text-transform:uppe
 .row .main{flex:1;min-width:0;display:flex;flex-direction:column}
 .row .name{overflow-wrap:anywhere}
 .row .meta{font-size:12px;color:var(--muted);display:flex;gap:6px;flex-wrap:wrap;align-items:center}
-.form{display:grid;grid-template-columns:1fr 1fr;gap:10px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px}
+.form{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:end;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px}
 .form .full{grid-column:1/-1}
 .field{display:flex;flex-direction:column;gap:4px;min-width:0}
 .field input,.field select,.area-row input,.pname input{background:var(--bg2);border:1px solid var(--line);border-radius:8px;padding:9px 10px;width:100%;min-width:0}
@@ -313,6 +318,8 @@ textarea{background:var(--bg2);border:1px solid var(--line);border-radius:8px;pa
         <div class="field"><label class="label" for="gArea">Bereich</label><select id="gArea"></select></div>
         <div class="field"><label class="label" for="gPeriod">Zeitraum</label><select id="gPeriod"><option value="day">Täglich</option><option value="week">Wöchentlich</option><option value="year">Jahresziel</option></select></div>
         <div class="field" id="fTarget"><label class="label" for="gTarget" id="lTarget">Mal pro Woche</label><input id="gTarget" type="number" min="1" max="1000" value="3"></div>
+        <div class="field full" id="fPerDay"><label class="chk"><input type="checkbox" id="gPerDay"> Täglich bei „Heute“ abhaken (höchstens 1× pro Tag)</label></div>
+        <div class="field" id="fDayXp"><label class="label" for="gDayXp">XP pro Mal</label><input id="gDayXp" type="number" min="0" max="1000" value="20"></div>
         <div class="field" id="fDeadline"><label class="label" for="gDeadline">Stichtag</label><input id="gDeadline" type="date"></div>
         <div class="field"><label class="label" for="gXp">XP bei Erfolg</label><input id="gXp" type="number" min="0" max="10000" value="20"></div>
         <div class="field"><label class="label" for="gPen">XP-Abzug bei Misserfolg</label><input id="gPen" type="number" min="0" max="10000" value="10"></div>
@@ -489,24 +496,19 @@ function defaults(){
   return {v:3,name:"Lumi",player:"",start:TODAY,seenLevel:1,
     areas:[{id:"koerper",name:"Körper",color:AREA_COLORS[3]},{id:"geist",name:"Geist",color:AREA_COLORS[1]},{id:"wille",name:"Disziplin",color:AREA_COLORS[0]},{id:"business",name:"Business",color:AREA_COLORS[4]},{id:"mental",name:"Mental",color:AREA_COLORS[2]},{id:"sozial",name:"Sozial",color:AREA_COLORS[6]},{id:"glaube",name:"Glaube",color:FAITH},{id:"finanzen",name:"Finanzen",color:MONEY}],
     goals:[
-      g("1 Stunde Training","koerper","day",25,15),
-      g("10 Seiten lesen","geist","day",15,8),
-      g("Um 6:30 aufstehen","wille","day",15,10),
-      g("Weniger als 2 Stunden Social Media","wille","day",15,10),
-      g("1 Stunde Deep Work am Business","business","day",25,15),
-      g("10 Minuten meditieren","mental","day",10,5),
-      g("Gebet und stille Zeit mit Gott","glaube","day",20,10),
-      g("Gottesdienst besuchen","glaube","week",60,30,1),
-      g("Alle Ausgaben eintragen","finanzen","day",10,5),
-      g("Finanz-Check: Konto, Budget, Ziele","finanzen","week",60,30,1),
-      g("Monate mit Sparziel erreicht","finanzen","year",1200,400,12),
-      g("Ein langer Lauf","koerper","week",60,30,1),
+      g("Um 6:30 aufstehen","wille","day",20,15),
+      g("Mindestens 10 Seiten lesen","geist","day",15,10),
+      g("Gebet & Andacht, 45 Min. (3 × 15)","glaube","day",30,20,3),
+      {...g("Mindestens 1 Std. Sport mit Dehnen","koerper","week",100,60,5),perDay:true,dayXp:25},
       g("Stunden Lernen","geist","week",80,40,3),
       g("Kundengespräche","business","week",100,50,2),
       g("Zeit mit Freunden oder Familie","sozial","week",60,30,2),
+      g("Gottesdienst besuchen","glaube","week",60,30,1),
+      g("Finanz-Check: Konto, Budget, Ziele","finanzen","week",60,30,1),
       g("Bücher lesen","geist","year",1000,300,24),
       g("Halbmarathon laufen","koerper","year",800,250,1),
-      g("neue Kunden gewinnen","business","year",1500,500,50)
+      g("neue Kunden gewinnen","business","year",1500,500,50),
+      g("Monate mit Sparziel erreicht","finanzen","year",1200,400,12)
     ],
     days:{},weeks:{},prog:{},side:{},sidePool:defaultPool(),checkpoints:defaultCps(),vision:{text:"",areas:{}}};
 }
@@ -534,7 +536,7 @@ function migrate(){
   if(S.player===undefined)S.player="";
   if(!S.areas.some(a=>/glaube|gott/i.test(a.name)))S.areas.push({id:"glaube",name:"Glaube",color:FAITH});
   if(!S.areas.some(a=>/finanz|geld/i.test(a.name)))S.areas.push({id:"finanzen",name:"Finanzen",color:MONEY});
-  if(!S.side)S.side={};if(!Array.isArray(S.sidePool))S.sidePool=defaultPool();
+  if(!S.side)S.side={};if(!S.dc)S.dc={};if(!Array.isArray(S.sidePool))S.sidePool=defaultPool();
   if(!Array.isArray(S.checkpoints))S.checkpoints=defaultCps();if(!S.vision)S.vision={text:"",areas:{}};if(!S.vision.areas)S.vision.areas={};
 }
 
@@ -590,7 +592,7 @@ function compute(){
     const act=dayGoals.filter(g=>active(g,d));if(!act.length)continue;
     const done=S.days[d]||[];let all=true,n=0;
     act.forEach(g=>{
-      const ok=done.includes(g.id);
+      const ok=dayDone(g,d);
       if(ok){n++;ev.push({d,xp:g.xp,area:g.area,t:g.name})}
       else{all=false;if(d<TODAY&&g.pen)ev.push({d,xp:-g.pen,area:g.area,t:g.name+" verpasst"})}
       if(d>=winStart&&(ok||d<TODAY))addRate(g.area,ok);
@@ -605,7 +607,8 @@ function compute(){
     const end=addK(w,7),ended=end<=TODAY;let cnt=0,ok=0;
     wk.forEach(g=>{
       if(w<firstWeek(g.since)||(g.removed&&g.removed<=w))return;
-      const c=(S.weeks[w]||{})[g.id]||0,hit=c>=g.target;cnt++;if(hit)ok++;
+      if(g.perDay&&g.dayXp)for(let i=0;i<7;i++){const dd=addK(w,i);if(dd<=TODAY&&(S.days[dd]||[]).includes(g.id))ev.push({d:dd,xp:g.dayXp,area:g.area,t:g.name})}
+      const c=weekCount(g,w),hit=c>=g.target;cnt++;if(hit)ok++;
       if(hit)ev.push({d:addK(w,6)<TODAY?addK(w,6):TODAY,xp:g.xp,area:g.area,t:"Woche: "+g.name});
       else if(ended&&g.pen&&!(g.removed&&g.removed<end))ev.push({d:addK(w,6),xp:-g.pen,area:g.area,t:"Woche verpasst: "+g.name+" ("+c+"/"+g.target+")"});
       if(end>winStart&&(hit||ended))addRate(g.area,hit,3);
@@ -640,7 +643,7 @@ function compute(){
   S.areas.forEach(a=>{const r=rate[a.id];if(r.opp)ratings[a.id]=Math.max(1,Math.min(99,Math.round(20+79*r.hit/r.opp)))});
   const vals=Object.values(ratings),ovr=vals.length?Math.round(vals.reduce((a,b)=>a+b,0)/vals.length):50;
   const yLoss=ev.filter(e=>e.d===YESTERDAY&&e.xp<0).reduce((a,e)=>a+e.xp,0);
-  const risk=dayGoals.filter(g=>active(g,TODAY)&&!(S.days[TODAY]||[]).includes(g.id)).reduce((a,g)=>a+g.pen,0);
+  const risk=dayGoals.filter(g=>active(g,TODAY)&&!dayDone(g,TODAY)).reduce((a,g)=>a+g.pen,0);
   const L=levelFrom(xp);
   return {ev,xp,floor,sideDone,cpDone,gained,cur:run,best,perfect,comeback,weeksAll,milestones,areaXp,ratings,ovr,yLoss,risk,dayStatus,...L};
 }
@@ -741,8 +744,10 @@ function renderHeader(){
   if(C.l>=MAXL)$("hBar").style.width="100%";
 }
 function isoWeek(k){const d=parse(k);d.setDate(d.getDate()+3-((d.getDay()+6)%7));const w1=new Date(d.getFullYear(),0,4);return 1+Math.round(((d-w1)/864e5-3+((w1.getDay()+6)%7))/7)}
+const dayDone=(g,d)=>g.target>1?(((S.dc||{})[d]||{})[g.id]||0)>=g.target:(S.days[d]||[]).includes(g.id);
+function weekCount(g,w){if(!g.perDay)return (S.weeks[w]||{})[g.id]||0;let c=0;for(let i=0;i<7;i++)if((S.days[addK(w,i)]||[]).includes(g.id))c++;return c}
 const todayGoals=()=>S.goals.filter(g=>g.period==="day"&&active(g,TODAY));
-function doneCount(){const t=todayGoals();return [t.filter(g=>(S.days[TODAY]||[]).includes(g.id)).length,t.length]}
+function doneCount(){const t=todayGoals();return [t.filter(g=>dayDone(g,TODAY)).length,t.length]}
 function mood(){const [n,t]=doneCount();if(t&&n===t)return "happy";if(n===0&&(C.yLoss<0||new Date().getHours()>=18))return "sad";return n>0?"happy":"neutral"}
 function speech(){
   const [n,t]=doneCount();
@@ -767,7 +772,7 @@ function renderToday(){
   if(VIEW>TODAY)VIEW=TODAY;
   const vg=S.goals.filter(g=>g.period==="day"&&active(g,VIEW)),vdone=S.days[VIEW]||[],editable=VIEW===TODAY||VIEW===YESTERDAY;
   $("dayLabel").textContent=VIEW===TODAY?"Heute":VIEW===YESTERDAY?"Gestern":parse(VIEW).toLocaleDateString("de-CH",{weekday:"long",day:"numeric",month:"short"});
-  $("dayCount").textContent=`${vg.filter(g=>vdone.includes(g.id)).length} / ${vg.length} erledigt`;
+  $("dayCount").textContent=`${vg.filter(g=>dayDone(g,VIEW)).length} / ${vg.length} erledigt`;
   const vn=$("viewNote");vn.hidden=VIEW===TODAY;vn.className="viewnote"+(editable?" edit":"");
   vn.textContent=VIEW===YESTERDAY?"Gestern vergessen abzuhaken? Du kannst es bis heute Mitternacht nachtragen. Der Abzug fällt dann weg.":"Vergangener Tag. Nur ansehen, nicht mehr änderbar.";
 
@@ -783,14 +788,27 @@ function renderToday(){
   const wrap=$("dayList");wrap.innerHTML="";
   if(!vg.length)wrap.innerHTML='<div class="empty">Keine Tagesziele für diesen Tag. Lege sie im Tab „Ziele“ an.</div>';
   const ordered=[...vg].sort((a,b)=>S.areas.findIndex(x=>x.id===a.area)-S.areas.findIndex(x=>x.id===b.area));
-  ordered.forEach(g=>{
-    const on=vdone.includes(g.id),A=area(g.area),lab=document.createElement("label");
-    lab.className="gcard"+(on?" done":"")+(editable?"":" ro");lab.style.setProperty("--c",A.color);lab.htmlFor="d-"+g.id;
-    lab.innerHTML=`${hexIcon(A.color,on)}<span class="main"><span class="name">${esc(g.name)}</span><span class="meta"><span>${esc(A.name)}</span><span class="plus">+${g.xp}</span>${g.pen?`<span class="minus">−${g.pen}</span>`:""}</span></span><input type="checkbox" id="d-${g.id}" ${on?"checked":""} ${editable?"":"disabled"}>`;
-    lab.querySelector("input").onchange=e=>{
+  const vw=monday(VIEW);
+  const flex=S.goals.filter(g=>g.period==="week"&&g.perDay&&!g.removed&&vw>=firstWeek(g.since));
+  [...ordered,...flex].forEach(g=>{
+    const A=area(g.area),isFlex=g.period==="week",multi=!isFlex&&g.target>1;
+    const cnt=multi?(((S.dc||{})[VIEW]||{})[g.id]||0):0,wc=isFlex?weekCount(g,vw):0;
+    const on=isFlex?vdone.includes(g.id):dayDone(g,VIEW);
+    const lab=document.createElement(multi?"div":"label");
+    lab.className="gcard"+(on?" done":"")+(editable&&!multi?"":" ro");lab.style.setProperty("--c",A.color);if(!multi)lab.htmlFor="d-"+g.id;
+    const meta=isFlex?`<span>${esc(A.name)}</span><span>${wc}/${g.target} diese Woche</span>${g.dayXp?`<span class="plus">+${g.dayXp}</span>`:""}<span class="plus">+${g.xp} bei ${g.target}/${g.target}</span>`
+      :`<span>${esc(A.name)}</span>${multi?`<span>${cnt}/${g.target} Teile</span>`:""}<span class="plus">+${g.xp}</span>${g.pen?`<span class="minus">−${g.pen}</span>`:""}`;
+    const ctl=multi?`<div class="pips">${Array.from({length:g.target},(_,i)=>`<button ${editable?"":"disabled"} class="${i<cnt?"on":""}" data-i="${i}" aria-label="Teil ${i+1}">${i+1}</button>`).join("")}</div>`
+      :`<input type="checkbox" id="d-${g.id}" ${on?"checked":""} ${editable?"":"disabled"}>`;
+    lab.innerHTML=`${hexIcon(A.color,on)}<span class="main"><span class="name">${esc(g.name)}</span><span class="meta">${meta}</span></span>${ctl}`;
+    if(multi)lab.querySelectorAll(".pips button").forEach(b=>b.onclick=()=>{
+      if(!editable)return;const i=+b.dataset.i,nv=i<cnt?i:i+1;
+      S.dc[VIEW]=S.dc[VIEW]||{};S.dc[VIEW][g.id]=nv;if(nv>=g.target&&cnt<g.target)floatXp(b,"+"+g.xp+" XP");save();renderAll()});
+    else lab.querySelector("input").onchange=e=>{
       if(!editable)return;
       const s=new Set(S.days[VIEW]||[]);e.target.checked?s.add(g.id):s.delete(g.id);S.days[VIEW]=[...s];
-      if(e.target.checked)floatXp(e.target,"+"+g.xp+" XP");save();renderAll();
+      const gain=isFlex?(g.dayXp||0)+(e.target.checked&&wc+1===g.target?g.xp:0):g.xp;
+      if(e.target.checked&&gain)floatXp(e.target,"+"+gain+" XP");save();renderAll();
     };
     wrap.appendChild(lab);
   });
@@ -802,9 +820,10 @@ function renderToday(){
   const wg=S.goals.filter(g=>g.period==="week"&&!g.removed);
   if(!wg.length)wl.innerHTML='<div class="empty">Keine Wochenziele.</div>';
   wg.forEach(g=>{
-    const c=(S.weeks[m]||{})[g.id]||0,ok=c>=g.target,counts=m>=firstWeek(g.since),A=area(g.area);
+    const c=weekCount(g,m),ok=c>=g.target,counts=m>=firstWeek(g.since),A=area(g.area);
     const el=document.createElement("div");el.className="gcard"+(ok?" done":"");el.style.setProperty("--c",A.color);el.style.cursor="default";
-    el.innerHTML=`${hexIcon(A.color,ok)}<div class="main"><span class="name">${g.target>1?g.target+"× ":""}${esc(g.name)}</span><span class="meta"><span>${esc(A.name)}</span><span class="plus">+${g.xp}</span>${g.pen?`<span class="minus">−${g.pen}</span>`:""}${counts?"":"<span>zählt ab nächster Woche</span>"}${ok?'<span class="badge-done">geschafft</span>':""}</span><div class="prog"><i style="width:${Math.min(100,c/g.target*100)}%"></i></div></div><div class="counter"><button class="dec" aria-label="Eins weniger">−</button><b>${c}/${g.target}</b><button class="inc" aria-label="Eins mehr">+</button></div>`;
+    el.innerHTML=`${hexIcon(A.color,ok)}<div class="main"><span class="name">${g.target>1?g.target+"× ":""}${esc(g.name)}</span><span class="meta"><span>${esc(A.name)}</span><span class="plus">+${g.xp}</span>${g.pen?`<span class="minus">−${g.pen}</span>`:""}${counts?"":"<span>zählt ab nächster Woche</span>"}${ok?'<span class="badge-done">geschafft</span>':""}</span><div class="prog"><i style="width:${Math.min(100,c/g.target*100)}%"></i></div></div>${g.perDay?`<div class="counter"><b>${c}/${g.target}</b></div>`:`<div class="counter"><button class="dec" aria-label="Eins weniger">−</button><b>${c}/${g.target}</b><button class="inc" aria-label="Eins mehr">+</button></div>`}`;
+    if(g.perDay){el.querySelector(".meta").insertAdjacentHTML("beforeend","<span>wird oben bei „Heute“ abgehakt</span>");wl.appendChild(el);return}
     const setC=v=>{S.weeks[m]=S.weeks[m]||{};S.weeks[m][g.id]=Math.max(0,v);save();renderAll()};
     el.querySelector(".inc").onclick=e=>{if(c+1===g.target&&counts)floatXp(e.target,"+"+g.xp+" XP");setC(c+1)};
     el.querySelector(".dec").onclick=()=>c>0&&setC(c-1);
@@ -863,12 +882,14 @@ function renderSide(){
   if(!wrap.children.length)wrap.innerHTML=list.length?'<div class="empty">Noch keine Side Quest aufgetaucht. Halte die Augen offen.</div>':'<div class="empty">Der Side-Quest-Pool ist leer. Füll ihn im Tab „Ziele“.</div>';
 }
 let toastT=null;
-function toast(s){
+let toastSide=false;
+function note(title,text){toastSide=false;$("toastTitle").textContent=title;$("toastText").textContent=text;$("toast").hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>$("toast").hidden=true,4000)}
+function toast(s){toastSide=true;
   $("toastTitle").textContent=s.rare?"Seltene Side Quest!":"Side Quest erschienen";
   $("toastText").textContent=`${s.q.name} · +${s.xp} XP`;$("toast").hidden=false;
   clearTimeout(toastT);toastT=setTimeout(()=>$("toast").hidden=true,7000);
 }
-$("toast").onclick=()=>{$("toast").hidden=true;showTab("heute");$("sideList").scrollIntoView({behavior:"smooth",block:"center"})};
+$("toast").onclick=()=>{$("toast").hidden=true;if(!toastSide)return;showTab("heute");$("sideList").scrollIntoView({behavior:"smooth",block:"center"})};
 setInterval(()=>{const d=ymd(new Date());if(d!==TODAY){TODAY=d;YESTERDAY=addK(d,-1);VIEW=d;renderAll()}else renderSide()},30000);
 
 /* ---- Checkpoint-Hinweis ---- */
@@ -887,9 +908,9 @@ function renderManage(){
   S.areas.forEach(a=>{
     const used=S.goals.some(g=>g.area===a.id&&!g.removed);
     const row=document.createElement("div");row.className="area-row";
-    row.innerHTML=`${hexIcon(a.color,true).replace('class="hex"','class="hex" style="width:22px;height:24px;flex:none"')}<input id="a-${esc(a.id)}" value="${esc(a.name)}" maxlength="24" aria-label="Name des Bereichs"><button class="btn ghost small" ${used?"disabled title='Bereich hat noch Ziele'":""}>${armedDelete==="a"+a.id?"Sicher?":"Löschen"}</button>`;
+    row.innerHTML=`${hexIcon(a.color,true).replace('class="hex"','class="hex" style="width:22px;height:24px;flex:none"')}<input id="a-${esc(a.id)}" value="${esc(a.name)}" maxlength="24" aria-label="Name des Bereichs"><button class="btn ghost small">${armedDelete==="a"+a.id?"Sicher?":"Löschen"}</button>`;
     row.querySelector("input").onchange=e=>{const v=e.target.value.trim();if(v){a.name=v;save();renderAll()}};
-    row.querySelector("button").onclick=()=>{if(used)return;if(armedDelete!=="a"+a.id){armedDelete="a"+a.id;renderManage();return}S.areas=S.areas.filter(x=>x!==a);armedDelete=null;save();renderAll()};
+    row.querySelector("button").onclick=()=>{if(used){note("Bereich wird noch benutzt",`Lösch zuerst die Ziele in „${a.name}“ oder ordne sie einem anderen Bereich zu.`);return}if(armedDelete!=="a"+a.id){armedDelete="a"+a.id;renderManage();return}S.areas=S.areas.filter(x=>x!==a);armedDelete=null;save();renderAll()};
     al.appendChild(row);
   });
   const sa=$("sArea"),scur=sa.value;sa.innerHTML=S.areas.map(a=>`<option value="${esc(a.id)}">${esc(a.name)}</option>`).join("");if(scur&&S.areas.some(a=>a.id===scur))sa.value=scur;
@@ -908,7 +929,7 @@ function renderManage(){
     if(!gs.length)ul.innerHTML='<li class="row"><span class="note">Keine Ziele.</span></li>';
     gs.forEach(g=>{
       const A=area(g.area),li=document.createElement("li");li.className="row";
-      const freq=p==="day"?"jeden Tag":p==="week"?`${g.target}× pro Woche`:`${g.target} bis ${fmtDate(g.deadline)}`;
+      const freq=p==="day"?(g.target>1?`jeden Tag, ${g.target} Teile`:"jeden Tag"):p==="week"?`${g.target}× pro Woche${g.perDay?", täglich abhaken":""}`:`${g.target} bis ${fmtDate(g.deadline)}`;
       li.innerHTML=`<div class="main"><span class="name">${esc(g.name)}</span><span class="meta"><span class="dot" style="background:${esc(A.color)}"></span>${esc(A.name)} · ${freq} · <span class="plus">+${g.xp}</span> <span class="minus">−${g.pen}</span></span></div><div class="btns"><button class="btn ghost small e">Bearbeiten</button><button class="btn ghost small x">${armedDelete===g.id?"Sicher?":"Löschen"}</button></div>`;
       li.querySelector(".e").onclick=()=>startEdit(g);
       li.querySelector(".x").onclick=()=>{if(armedDelete!==g.id){armedDelete=g.id;renderManage();return}g.removed=TODAY;armedDelete=null;if(editId===g.id)resetForm();save();renderAll()};
@@ -916,28 +937,34 @@ function renderManage(){
     });
   });
 }
-function syncForm(){const p=$("gPeriod").value;$("fTarget").hidden=p==="day";$("fDeadline").hidden=p!=="year";$("lTarget").textContent=p==="week"?"Mal pro Woche":"Anzahl bis Stichtag"}
+function syncForm(){const p=$("gPeriod").value;$("fDeadline").hidden=p!=="year";$("fPerDay").hidden=p!=="week";$("fDayXp").hidden=!(p==="week"&&$("gPerDay").checked);
+  $("lTarget").textContent=p==="day"?"Teile pro Tag (z. B. 3 × 15 Min.)":p==="week"?"Mal pro Woche":"Anzahl bis Stichtag"}
+$("gPerDay").onchange=syncForm;
 function startEdit(g){
   editId=g.id;$("formTitle").textContent="Ziel bearbeiten";$("gSave").textContent="Speichern";$("gCancel").hidden=false;
   $("gName").value=g.name;$("gArea").value=g.area;$("gPeriod").value=g.period;$("gPeriod").disabled=true;
+  $("gPerDay").checked=!!g.perDay;$("gDayXp").value=g.dayXp||0;
   $("gTarget").value=g.target;$("gDeadline").value=g.deadline||defaultDeadline();$("gXp").value=g.xp;$("gPen").value=g.pen;
   syncForm();$("goalForm").scrollIntoView({behavior:"smooth",block:"center"});
 }
-function resetForm(){editId=null;$("goalForm").reset();$("gPeriod").disabled=false;$("formTitle").textContent="Neues Ziel";$("gSave").textContent="Ziel anlegen";$("gCancel").hidden=true;$("gDeadline").value=defaultDeadline();syncForm()}
+function resetForm(){editId=null;$("goalForm").reset();$("gTarget").value=1;$("gPeriod").disabled=false;$("formTitle").textContent="Neues Ziel";$("gSave").textContent="Ziel anlegen";$("gCancel").hidden=true;$("gDeadline").value=defaultDeadline();syncForm()}
 $("gPeriod").onchange=()=>{const p=$("gPeriod").value;$("gXp").value=p==="day"?20:p==="week"?80:1000;$("gPen").value=p==="day"?10:p==="week"?40:300;$("gTarget").value=p==="week"?3:p==="year"?12:1;syncForm()};
 $("gCancel").onclick=resetForm;
 $("goalForm").onsubmit=e=>{
   e.preventDefault();const name=$("gName").value.trim();if(!name)return;
   const p=$("gPeriod").value,num=(id,min)=>Math.max(min,Math.round(+$(id).value||0));
-  const data={name,area:$("gArea").value,xp:num("gXp",0),pen:num("gPen",0),target:p==="day"?1:num("gTarget",1)};
+  const data={name,area:$("gArea").value,xp:num("gXp",0),pen:num("gPen",0),target:num("gTarget",1)};
+  if(p==="week"){data.perDay=$("gPerDay").checked;data.dayXp=data.perDay?num("gDayXp",0):0;if(data.perDay)data.target=Math.min(7,data.target)}
   if(p==="year")data.deadline=$("gDeadline").value||defaultDeadline();
+  const was=!!editId;
   if(editId)Object.assign(S.goals.find(g=>g.id===editId),data);else S.goals.push({id:uidGen(),period:p,since:TODAY,...data});
   resetForm();save();renderAll();
+  note(was?"Ziel gespeichert":"Ziel angelegt",`${name} · ${p==="day"?"Tagesziel":p==="week"?"Wochenziel":"Jahresziel"}. Du findest es unten in der Liste und auf „Heute“.`);
 };
 $("sideForm").onsubmit=e=>{e.preventDefault();const name=$("sName").value.trim();if(!name)return;
   S.sidePool.push({id:uidGen(),name,area:$("sArea").value,xp:Math.max(1,Math.round(+$("sXp").value||10)),hours:Math.max(.5,+$("sHours").value||2)});
-  $("sName").value="";save();renderAll()};
-$("areaForm").onsubmit=e=>{e.preventDefault();const v=$("newArea").value.trim();if(!v)return;S.areas.push({id:"a"+uidGen(),name:v,color:/glaube|gott/i.test(v)?FAITH:/finanz|geld/i.test(v)?MONEY:AREA_COLORS[S.areas.length%AREA_COLORS.length]});$("newArea").value="";save();renderAll()};
+  $("sName").value="";save();renderAll();note("Side Quest hinzugefügt",name)};
+$("areaForm").onsubmit=e=>{e.preventDefault();const v=$("newArea").value.trim();if(!v)return;S.areas.push({id:"a"+uidGen(),name:v,color:/glaube|gott/i.test(v)?FAITH:/finanz|geld/i.test(v)?MONEY:AREA_COLORS[S.areas.length%AREA_COLORS.length]});$("newArea").value="";save();renderAll();note("Bereich hinzugefügt",v)};
 
 /* ---- Werte / Fortschritt ---- */
 function renderRadar(){
