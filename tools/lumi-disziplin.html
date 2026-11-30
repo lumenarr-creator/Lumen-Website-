@@ -823,7 +823,7 @@ const dayDone=(g,d)=>g.journal?jDone(d):g.target>1?(((S.dc||{})[d]||{})[g.id]||0
 function weekCount(g,w){if(!g.perDay)return (S.weeks[w]||{})[g.id]||0;let c=0;for(let i=0;i<7;i++)if((S.days[addK(w,i)]||[]).includes(g.id))c++;return c}
 const todayGoals=()=>S.goals.filter(g=>g.period==="day"&&active(g,TODAY));
 function doneCount(){const t=todayGoals();return [t.filter(g=>dayDone(g,TODAY)).length,t.length]}
-function mood(){const [n,t]=doneCount();if(t&&n===t)return "happy";if(n===0&&(C.yLoss<0||new Date().getHours()>=18))return "sad";return n>0?"happy":"neutral"}
+function mood(){const [n,t]=doneCount();if(t&&n===t)return "happy";if(TODAY<=S.start)return n>0?"happy":"neutral";if(n===0&&(C.yLoss<0||new Date().getHours()>=18))return "sad";return n>0?"happy":"neutral"}
 function speech(){
   const [n,t]=doneCount();
   if(t&&n===t)return "Alle Tagesziele erledigt. Genau so schreibst du deine Geschichte.";
