@@ -404,7 +404,7 @@ textarea{background:var(--bg2);border:1px solid var(--line);border-radius:8px;pa
     </div>
     <div class="block">
       <h2>Wie lange dauert das?</h2>
-      <p class="note">Bei etwa 150 XP pro Tag (die meisten Ziele erledigt):</p>
+      <p class="note">Bei etwa 220 XP pro Tag (fast alle Ziele erledigt):</p>
       <table class="speed" id="speed"></table>
     </div>
   </section>
@@ -724,7 +724,7 @@ function compute(){
 
 /* ================= Level & Ränge ================= */
 const MAXL=100;
-const need=l=>Math.round((130*Math.pow(l,.78)+70)/10)*10;
+const need=l=>Math.round(2.5*(130*Math.pow(l,.78)+70)/10)*10; // Level 1 = 500 XP
 const cum=L=>{let c=0;for(let l=1;l<L;l++)c+=need(l);return c};
 function levelFrom(xp){let l=1;while(l<MAXL&&xp>=need(l)){xp-=need(l);l++}return {l,into:xp,need:need(l)}}
 const TIERS=[{n:"Eisen",c:"#9AA0AA"},{n:"Bronze",c:"#D08A4E"},{n:"Silber",c:"#C9D3E2"},{n:"Gold",c:"#F5C64F"},{n:"Platin",c:"#5FE0CF"},{n:"Diamant",c:"#6FA8FF"},{n:"Titan",c:"#B57BFF"},{n:"Legende",c:"#FF5E6E"}];
@@ -1134,7 +1134,7 @@ function renderVision(){
     if(c)c.onclick=()=>{const n=el.querySelector("#cpn-"+cp.id).value.trim();cp.confirmed={date:TODAY,note:n};c.blur();save();renderAll();cpOverlay(cp)};
     list.appendChild(el);
   });
-  $("speed").innerHTML="<tr><th>Level</th><th>XP gesamt</th><th>Dauer</th></tr>"+[5,10,25,50,75,100].map(L=>{const c=cum(L),dd=Math.round(c/150);
+  $("speed").innerHTML="<tr><th>Level</th><th>XP gesamt</th><th>Dauer</th></tr>"+[5,10,25,50,75,100].map(L=>{const c=cum(L),dd=Math.round(c/220);
     return `<tr><td>${L}${L===100?" ★":""}</td><td>${c.toLocaleString("de-CH")}</td><td>${dd<60?dd+" Tage":dd<730?Math.round(dd/30)+" Monate":(dd/365).toFixed(1).replace(".",",")+" Jahre"}</td></tr>`}).join("");
 }
 $("visionText").oninput=e=>{S.vision.text=e.target.value;save()};
