@@ -86,6 +86,16 @@ h2{font-family:var(--display);font-weight:800;font-size:21px;text-transform:uppe
 .wd.miss .c{border-color:var(--loss);opacity:.8}
 .wd.today .c{outline:2px solid var(--ink);outline-offset:2px}
 .wd.future{opacity:.4}
+.wd{background:none;border:none;padding:0;cursor:pointer;color:var(--muted)}
+.wd.future{cursor:default}
+.wd b{font-family:var(--display);font-weight:800;font-size:15px;color:var(--ink);line-height:1}
+.wd.sel .c{background:var(--surface2);border-width:3px}
+.wd.sel b{color:var(--accent)}
+.datebar{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.datebar b{font-family:var(--display);font-weight:800;font-size:20px;text-transform:uppercase;letter-spacing:.04em}
+.viewnote{font-size:13px;padding:8px 12px;border-radius:8px;border:1px dashed var(--line);color:var(--muted)}
+.viewnote.edit{border-color:var(--xp);color:var(--xp)}
+.gcard.ro{cursor:default}
 
 /* goal cards */
 .cards{display:flex;flex-direction:column;gap:10px}
@@ -266,6 +276,7 @@ textarea{background:var(--bg2);border:1px solid var(--line);border-radius:8px;pa
       <div class="speech" id="speech">Los geht's.</div>
       <div class="risk" id="risk"></div>
     </div>
+    <div class="datebar"><b id="dateNow"></b><span class="label">KW <span id="kw"></span></span></div>
     <div class="week" id="weekStrip"></div>
     <div id="cpBanner"></div>
     <div class="block">
@@ -274,6 +285,7 @@ textarea{background:var(--bg2);border:1px solid var(--line);border-radius:8px;pa
     </div>
     <div class="block">
       <div class="hline"><h2 id="dayLabel">Heute</h2><span class="label" id="dayCount"></span></div>
+      <div class="viewnote" id="viewNote" hidden></div>
       <div class="cards" id="dayList"></div>
     </div>
     <div class="block">
@@ -409,6 +421,17 @@ textarea{background:var(--bg2);border:1px solid var(--line);border-radius:8px;pa
         <label class="btn ghost" for="importFile" style="cursor:pointer">Backup einspielen</label>
         <input type="file" id="importFile" accept="application/json,.json" hidden>
       </div>
+      <div class="block" id="driveBox" style="gap:8px;margin-top:6px">
+        <h2 style="font-size:17px">Google Drive</h2>
+        <p class="note" id="driveNote">Sichert deinen Stand als Datei in deinem Google Drive, Ordner „Lumi Backups“.</p>
+        <div class="btns">
+          <button class="btn accent" id="driveSave">In Google Drive sichern</button>
+          <button class="btn ghost" id="driveLoad">Aus Google Drive laden</button>
+        </div>
+        <label style="display:flex;gap:8px;align-items:center;font-size:14px"><input type="checkbox" id="driveAuto"> Automatisch einmal täglich sichern</label>
+        <ul class="list" id="driveList" hidden></ul>
+        <p class="note" id="driveMsg" aria-live="polite"></p>
+      </div>
       <div id="importConfirm" class="confirm" hidden>
         <span id="importText"></span>
         <div class="btns"><button class="btn danger small" id="importYes">Ersetzen</button><button class="btn ghost small" id="importNo">Abbrechen</button></div>
@@ -450,8 +473,9 @@ const ymd=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
 const parse=k=>{const [y,m,d]=k.split("-").map(Number);return new Date(y,m-1,d)};
 const addK=(k,n)=>{const d=parse(k);d.setDate(d.getDate()+n);return ymd(d)};
 const monday=k=>{const d=parse(k);return addK(k,-((d.getDay()+6)%7))};
-const TODAY=ymd(new Date());
-const YESTERDAY=addK(TODAY,-1);
+let TODAY=ymd(new Date());
+let YESTERDAY=addK(TODAY,-1);
+let VIEW=TODAY; // welcher Tag in der Tagesliste angezeigt wird
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const uidGen=()=>Math.random().toString(36).slice(2,9);
@@ -716,6 +740,7 @@ function renderHeader(){
   $("hNext").textContent=C.l>=MAXL?"Endlevel erreicht":`${C.need-C.into} XP bis Level ${C.l+1}`;
   if(C.l>=MAXL)$("hBar").style.width="100%";
 }
+function isoWeek(k){const d=parse(k);d.setDate(d.getDate()+3-((d.getDay()+6)%7));const w1=new Date(d.getFullYear(),0,4);return 1+Math.round(((d-w1)/864e5-3+((w1.getDay()+6)%7))/7)}
 const todayGoals=()=>S.goals.filter(g=>g.period==="day"&&active(g,TODAY));
 function doneCount(){const t=todayGoals();return [t.filter(g=>(S.days[TODAY]||[]).includes(g.id)).length,t.length]}
 function mood(){const [n,t]=doneCount();if(t&&n===t)return "happy";if(n===0&&(C.yLoss<0||new Date().getHours()>=18))return "sad";return n>0?"happy":"neutral"}
@@ -729,7 +754,7 @@ function speech(){
 }
 function renderToday(){
   const stage=stageOf(C.l),done=S.days[TODAY]||[],[n,t]=doneCount();
-  $("sStreak").textContent=`Serie ${C.cur} ${C.cur===1?"Tag":"Tage"}`;
+  $("sStreak").textContent=`Serie ${C.cur} ${C.cur===1?"Tag":"Tage"} · Rekord ${C.best}`;
   $("sOvr").textContent=`OVR ${C.ovr}`;
   $("char").innerHTML=charSVG(stage,mood());
   $("cForm").textContent=`Kapitel ${stage+1} von ${STAGES.length} · ${rankOf(C.l).name}`;
@@ -737,25 +762,34 @@ function renderToday(){
   const nx=STAGES[stage+1];$("cNext").textContent=nx?`Nächstes Kapitel ab Level ${nx.from}: ${nx.name}`:"Letztes Kapitel erreicht";
   $("speech").textContent=speech();
   $("risk").textContent=C.risk?`Um Mitternacht drohen −${C.risk} XP`:"";
-  $("dayLabel").textContent=parse(TODAY).toLocaleDateString("de-CH",{weekday:"short",day:"numeric",month:"short"});
-  $("dayCount").textContent=`${n} / ${t} erledigt`;
+  $("dateNow").textContent=parse(TODAY).toLocaleDateString("de-CH",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+  $("kw").textContent=isoWeek(TODAY);
+  if(VIEW>TODAY)VIEW=TODAY;
+  const vg=S.goals.filter(g=>g.period==="day"&&active(g,VIEW)),vdone=S.days[VIEW]||[],editable=VIEW===TODAY||VIEW===YESTERDAY;
+  $("dayLabel").textContent=VIEW===TODAY?"Heute":VIEW===YESTERDAY?"Gestern":parse(VIEW).toLocaleDateString("de-CH",{weekday:"long",day:"numeric",month:"short"});
+  $("dayCount").textContent=`${vg.filter(g=>vdone.includes(g.id)).length} / ${vg.length} erledigt`;
+  const vn=$("viewNote");vn.hidden=VIEW===TODAY;vn.className="viewnote"+(editable?" edit":"");
+  vn.textContent=VIEW===YESTERDAY?"Gestern vergessen abzuhaken? Du kannst es bis heute Mitternacht nachtragen. Der Abzug fällt dann weg.":"Vergangener Tag. Nur ansehen, nicht mehr änderbar.";
 
   // Wochenleiste
   const m=monday(TODAY),wn=["Mo","Di","Mi","Do","Fr","Sa","So"];
-  $("weekStrip").innerHTML=wn.map((w,i)=>{const k=addK(m,i),r=C.dayStatus[k];let cls="";
+  $("weekStrip").innerHTML=[6,5,4,3,2,1,0].map(back=>{const k=addK(TODAY,-back),w=wn[(parse(k).getDay()+6)%7],r=C.dayStatus[k];let cls="";
     if(k>TODAY)cls="future";else if(r>=1)cls="full";else if(r>0)cls="part";else if(r===0&&k<TODAY)cls="miss";
-    if(k===TODAY)cls+=" today";return `<div class="wd ${cls}" title="${k}"><span class="c"></span>${w}</div>`}).join("");
+    if(k===TODAY)cls+=" today";if(k===VIEW)cls+=" sel";
+    return `<button class="wd ${cls}" data-k="${k}" ${k>TODAY?"disabled":""} aria-label="${parse(k).toLocaleDateString("de-CH",{weekday:"long",day:"numeric",month:"long"})}"><span class="c"></span>${w}<b>${parse(k).getDate()}</b></button>`}).join("");
+  $("weekStrip").querySelectorAll("button:not([disabled])").forEach(b=>b.onclick=()=>{VIEW=b.dataset.k;renderToday()});
 
   // Tageskarten
   const wrap=$("dayList");wrap.innerHTML="";
-  if(!t)wrap.innerHTML='<div class="empty">Noch keine Tagesziele. Lege sie im Tab „Ziele“ an.</div>';
-  const ordered=[...todayGoals()].sort((a,b)=>S.areas.findIndex(x=>x.id===a.area)-S.areas.findIndex(x=>x.id===b.area));
+  if(!vg.length)wrap.innerHTML='<div class="empty">Keine Tagesziele für diesen Tag. Lege sie im Tab „Ziele“ an.</div>';
+  const ordered=[...vg].sort((a,b)=>S.areas.findIndex(x=>x.id===a.area)-S.areas.findIndex(x=>x.id===b.area));
   ordered.forEach(g=>{
-    const on=done.includes(g.id),A=area(g.area),lab=document.createElement("label");
-    lab.className="gcard"+(on?" done":"");lab.style.setProperty("--c",A.color);lab.htmlFor="d-"+g.id;
-    lab.innerHTML=`${hexIcon(A.color,on)}<span class="main"><span class="name">${esc(g.name)}</span><span class="meta"><span>${esc(A.name)}</span><span class="plus">+${g.xp}</span>${g.pen?`<span class="minus">−${g.pen}</span>`:""}</span></span><input type="checkbox" id="d-${g.id}" ${on?"checked":""}>`;
+    const on=vdone.includes(g.id),A=area(g.area),lab=document.createElement("label");
+    lab.className="gcard"+(on?" done":"")+(editable?"":" ro");lab.style.setProperty("--c",A.color);lab.htmlFor="d-"+g.id;
+    lab.innerHTML=`${hexIcon(A.color,on)}<span class="main"><span class="name">${esc(g.name)}</span><span class="meta"><span>${esc(A.name)}</span><span class="plus">+${g.xp}</span>${g.pen?`<span class="minus">−${g.pen}</span>`:""}</span></span><input type="checkbox" id="d-${g.id}" ${on?"checked":""} ${editable?"":"disabled"}>`;
     lab.querySelector("input").onchange=e=>{
-      const s=new Set(S.days[TODAY]||[]);e.target.checked?s.add(g.id):s.delete(g.id);S.days[TODAY]=[...s];
+      if(!editable)return;
+      const s=new Set(S.days[VIEW]||[]);e.target.checked?s.add(g.id):s.delete(g.id);S.days[VIEW]=[...s];
       if(e.target.checked)floatXp(e.target,"+"+g.xp+" XP");save();renderAll();
     };
     wrap.appendChild(lab);
@@ -835,7 +869,7 @@ function toast(s){
   clearTimeout(toastT);toastT=setTimeout(()=>$("toast").hidden=true,7000);
 }
 $("toast").onclick=()=>{$("toast").hidden=true;showTab("heute");$("sideList").scrollIntoView({behavior:"smooth",block:"center"})};
-setInterval(renderSide,30000);
+setInterval(()=>{const d=ymd(new Date());if(d!==TODAY){TODAY=d;YESTERDAY=addK(d,-1);VIEW=d;renderAll()}else renderSide()},30000);
 
 /* ---- Checkpoint-Hinweis ---- */
 function renderCpBanner(){
@@ -1023,6 +1057,71 @@ $("importFile").onchange=e=>{
 $("importYes").onclick=()=>{if(!pending)return;S=pending;pending=null;migrate();$("importConfirm").hidden=true;$("ioMsg").textContent="Backup eingespielt.";save();renderAll();renderProfile()};
 $("importNo").onclick=()=>{pending=null;$("importConfirm").hidden=true};
 
+/* ---- Google Drive Backup ---- */
+const GD="Google Drive";let mcpNs=null,driveFolder=null,driveBusy=false;
+const dmsg=t=>$("driveMsg").textContent=t;
+function driveErr(e){const c=e&&e.code;
+  if(c==="server_not_connected"||c==="selection_required")return "Google Drive ist nicht verbunden. Verbinde es in claude.ai unter Einstellungen → Connectors.";
+  if(c==="needs_reauth")return "Google Drive muss neu verbunden werden: claude.ai → Einstellungen → Connectors.";
+  if(c==="not_in_manifest"||c==="approval_required"||c==="consent_required")return "Zugriff auf Google Drive wurde nicht erlaubt. Tippe erneut auf den Knopf, um es zu erlauben.";
+  if(c==="blocked_by_policy")return "Google Drive ist für dein Konto gesperrt.";
+  if(c==="server_unavailable")return "Google Drive antwortet gerade nicht. Versuch es gleich nochmal.";
+  return "Google Drive hat einen Fehler gemeldet"+(c?" ("+c+")":"")+". Versuch es später nochmal.";}
+async function getFolder(){
+  if(driveFolder)return driveFolder;
+  const r=await mcpNs.callTool(GD,"search_files",{query:"title = 'Lumi Backups' and mimeType = 'application/vnd.google-apps.folder' and trashed = false",excludeContentSnippets:true,pageSize:1},{cache:false});
+  const f=(r.payload&&r.payload.files||[])[0];
+  if(f){driveFolder=f.id;return f.id}
+  const c=await mcpNs.callTool(GD,"create_file",{title:"Lumi Backups",contentMimeType:"application/vnd.google-apps.folder",mimeType:"application/vnd.google-apps.folder"});
+  driveFolder=c.payload&&c.payload.id;return driveFolder;
+}
+async function driveBackup(auto){
+  if(!mcpNs||driveBusy)return;driveBusy=true;$("driveSave").disabled=true;dmsg(auto?"Automatisches Backup läuft …":"Speichere in Google Drive …");
+  try{
+    const folder=await getFolder();
+    const now=new Date(),name=`Lumi Backup ${TODAY} ${pad(now.getHours())}-${pad(now.getMinutes())}.json`;
+    const input={title:name,textContent:JSON.stringify(S),contentMimeType:"application/json",disableConversionToGoogleType:true};if(folder)input.parentId=folder;
+    await mcpNs.callTool(GD,"create_file",input);
+    S.lastDrive=TODAY;save();dmsg(`Gesichert: ${name} im Ordner „Lumi Backups“.`);
+  }catch(e){dmsg(driveErr(e)+(e&&(e.code==="server_unavailable"||e.code==="upstream_error")?" Prüfe in Drive, ob die Datei trotzdem angelegt wurde.":""))}
+  finally{driveBusy=false;$("driveSave").disabled=false}
+}
+function findJson(x,depth=0){ // Inhalt der Datei im Ergebnis finden, egal in welchem Feld er steckt
+  if(depth>5||x==null)return null;
+  if(typeof x==="string"){for(const t of [x,(()=>{try{return decodeURIComponent(escape(atob(x)))}catch(_){return null}})()]){if(!t)continue;try{const o=JSON.parse(t);if(valid(o))return o}catch(_){}}return null}
+  if(typeof x==="object"){if(valid(x))return x;for(const v of Object.values(x)){const r=findJson(v,depth+1);if(r)return r}}
+  return null;
+}
+async function driveList(){
+  if(!mcpNs)return;const ul=$("driveList");dmsg("Suche Backups …");
+  try{
+    const folder=await getFolder();
+    const r=await mcpNs.callTool(GD,"search_files",{query:`'${folder}' in ancestors and title contains 'Lumi Backup' and trashed = false`,orderBy:"modifiedTime desc",excludeContentSnippets:true,pageSize:8},{cache:false});
+    const files=(r.payload&&r.payload.files)||[];
+    if(!files.length){dmsg("Noch keine Backups in Google Drive.");ul.hidden=true;return}
+    dmsg("Wähle ein Backup:");ul.hidden=false;ul.innerHTML="";
+    files.forEach(f=>{const li=document.createElement("li");li.className="row";
+      li.innerHTML=`<div class="main"><span class="name"></span></div><button class="btn ghost small">Laden</button>`;li.querySelector(".name").textContent=f.title;
+      li.querySelector("button").onclick=async()=>{dmsg("Lade "+f.title+" …");
+        try{const d=await mcpNs.callTool(GD,"download_file_content",{fileId:f.id},{cache:false});const o=findJson(d.payload)||findJson(d.content);
+          if(!o){dmsg("Die Datei konnte nicht gelesen werden.");return}
+          pending=o;ul.hidden=true;dmsg("");showTab("profil");
+          $("importText").textContent=`Backup „${f.title}“ mit ${o.goals.filter(g=>!g.removed).length} Zielen gefunden. Es ersetzt deinen aktuellen Stand komplett.`;$("importConfirm").hidden=false;
+          $("importConfirm").scrollIntoView({behavior:"smooth",block:"center"});
+        }catch(e){dmsg(driveErr(e))}};
+      ul.appendChild(li)});
+  }catch(e){dmsg(driveErr(e))}
+}
+async function connectDrive(){
+  const use=window.claude&&window.claude.use;mcpNs=use?await use("mcp"):null;
+  if(!mcpNs){$("driveSave").disabled=$("driveLoad").disabled=$("driveAuto").disabled=true;$("driveNote").textContent="Google Drive geht nur in der Claude-Version der App. Nutze hier „Backup herunterladen“ und leg die Datei selbst in Drive ab.";return}
+  $("driveAuto").checked=!!S.autoDrive;
+  setTimeout(()=>{if(S.autoDrive&&S.lastDrive!==TODAY)driveBackup(true)},15000); // erst nach dem Laden aus der Cloud
+}
+$("driveSave").onclick=()=>driveBackup(false);
+$("driveLoad").onclick=driveList;
+$("driveAuto").onchange=e=>{S.autoDrive=e.target.checked;save();if(S.autoDrive&&S.lastDrive!==TODAY)driveBackup(true)};
+
 /* ---- Tabs ---- */
 function showTab(v){
   document.querySelectorAll("nav button").forEach(x=>x.toggleAttribute("aria-current",x.dataset.v===v));
@@ -1032,5 +1131,5 @@ function showTab(v){
 }
 document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>showTab(b.dataset.v));
 
-resetForm();renderAll();connectCloud();
+resetForm();renderAll();connectCloud();connectDrive();
 </script>
