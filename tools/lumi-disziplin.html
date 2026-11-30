@@ -293,6 +293,11 @@ textarea{background:var(--bg2);border:1px solid var(--line);border-radius:8px;pa
       <div class="viewnote" id="viewNote" hidden></div>
       <div class="cards" id="dayList"></div>
     </div>
+    <div class="block" id="journalBox">
+      <div class="hline"><h2>Journal</h2><span class="label" id="journalDate"></span></div>
+      <textarea id="journal" rows="6" placeholder="Was hast du heute erlebt? Wofür bist du dankbar? Was lernst du daraus? (ab 30 Zeichen zählt es)"></textarea>
+      <span class="note" id="journalNote"></span>
+    </div>
     <div class="block">
       <div class="hline"><h2>Diese Woche</h2><span class="label" id="weekLabel"></span></div>
       <div class="cards" id="weekList"></div>
@@ -499,6 +504,9 @@ function defaults(){
       g("Um 6:30 aufstehen","wille","day",20,15),
       g("Mindestens 10 Seiten lesen","geist","day",15,10),
       g("Mindestens 1 Video zum Thema Finanzen","finanzen","day",15,10),
+      g("5 Min. vor dem Spiegel: mich selbst pushen","mental","day",10,5),
+      g("Mindestens 1 Min. kalt duschen","wille","day",15,10),
+      {...g("Journal schreiben","mental","day",15,10),journal:true},
       g("Gebet & Andacht, 1 Std. (4 × 15)","glaube","day",40,25,4),
       {...g("Mindestens 1 Std. Sport mit Dehnen","koerper","week",100,60,5),perDay:true,dayXp:25},
       g("Stunden Lernen","geist","week",80,40,3),
@@ -537,7 +545,7 @@ function migrate(){
   if(S.player===undefined)S.player="";
   if(!S.areas.some(a=>/glaube|gott/i.test(a.name)))S.areas.push({id:"glaube",name:"Glaube",color:FAITH});
   if(!S.areas.some(a=>/finanz|geld/i.test(a.name)))S.areas.push({id:"finanzen",name:"Finanzen",color:MONEY});
-  if(!S.side)S.side={};if(!S.dc)S.dc={};if(!Array.isArray(S.sidePool))S.sidePool=defaultPool();
+  if(!S.side)S.side={};if(!S.dc)S.dc={};if(!S.journal)S.journal={};if(!Array.isArray(S.sidePool))S.sidePool=defaultPool();
   if(!Array.isArray(S.checkpoints))S.checkpoints=defaultCps();if(!S.vision)S.vision={text:"",areas:{}};if(!S.vision.areas)S.vision.areas={};
 }
 
@@ -602,6 +610,10 @@ function compute(){
     if(all){run++;perfect++;if(prevMiss)comeback++;best=Math.max(best,run);ev.push({d,xp:BONUS+Math.min(run,10)*3,t:"Perfekter Tag, Serie "+run});prevMiss=false}
     else if(d<TODAY){run=0;prevMiss=true}
   }
+  S.goals.filter(g=>g.period==="day"&&g.bonus&&g.removed&&addK(g.removed,-1)<=TODAY).forEach(g=>{
+    let all=true;for(let d=g.since;d<g.removed;d=addK(d,1))if(!dayDone(g,d)){all=false;break}
+    if(all)ev.push({d:addK(g.removed,-1),xp:g.bonus,area:g.area,t:"Challenge geschafft: "+g.name});
+  });
   let weeksAll=0;
   const wk=S.goals.filter(g=>g.period==="week");
   for(let w=monday(S.start);w<=TODAY;w=addK(w,7)){
@@ -745,7 +757,7 @@ function renderHeader(){
   if(C.l>=MAXL)$("hBar").style.width="100%";
 }
 function isoWeek(k){const d=parse(k);d.setDate(d.getDate()+3-((d.getDay()+6)%7));const w1=new Date(d.getFullYear(),0,4);return 1+Math.round(((d-w1)/864e5-3+((w1.getDay()+6)%7))/7)}
-const dayDone=(g,d)=>g.target>1?(((S.dc||{})[d]||{})[g.id]||0)>=g.target:(S.days[d]||[]).includes(g.id);
+const dayDone=(g,d)=>g.journal?(((S.journal||{})[d]||"").trim().length>=30):g.target>1?(((S.dc||{})[d]||{})[g.id]||0)>=g.target:(S.days[d]||[]).includes(g.id);
 function weekCount(g,w){if(!g.perDay)return (S.weeks[w]||{})[g.id]||0;let c=0;for(let i=0;i<7;i++)if((S.days[addK(w,i)]||[]).includes(g.id))c++;return c}
 const todayGoals=()=>S.goals.filter(g=>g.period==="day"&&active(g,TODAY));
 function doneCount(){const t=todayGoals();return [t.filter(g=>dayDone(g,TODAY)).length,t.length]}
@@ -774,6 +786,9 @@ function renderToday(){
   const vg=S.goals.filter(g=>g.period==="day"&&active(g,VIEW)),vdone=S.days[VIEW]||[],editable=VIEW===TODAY||VIEW===YESTERDAY;
   $("dayLabel").textContent=VIEW===TODAY?"Heute":VIEW===YESTERDAY?"Gestern":parse(VIEW).toLocaleDateString("de-CH",{weekday:"long",day:"numeric",month:"short"});
   $("dayCount").textContent=`${vg.filter(g=>dayDone(g,VIEW)).length} / ${vg.length} erledigt`;
+  const jt=$("journal");if(document.activeElement!==jt)jt.value=(S.journal||{})[VIEW]||"";jt.disabled=!editable;
+  $("journalDate").textContent=parse(VIEW).toLocaleDateString("de-CH",{weekday:"short",day:"numeric",month:"short"});
+  const jl=jt.value.trim().length;$("journalNote").textContent=jl>=30?"Eintrag gespeichert.":jl?`Noch ${30-jl} Zeichen, dann zählt der Eintrag.`:"";
   const vn=$("viewNote");vn.hidden=VIEW===TODAY;vn.className="viewnote"+(editable?" edit":"");
   vn.textContent=VIEW===YESTERDAY?"Gestern vergessen abzuhaken? Du kannst es bis heute Mitternacht nachtragen. Der Abzug fällt dann weg.":"Vergangener Tag. Nur ansehen, nicht mehr änderbar.";
 
@@ -792,17 +807,24 @@ function renderToday(){
   const vw=monday(VIEW);
   const flex=S.goals.filter(g=>g.period==="week"&&g.perDay&&!g.removed&&vw>=firstWeek(g.since));
   [...ordered,...flex].forEach(g=>{
-    const A=area(g.area),isFlex=g.period==="week",multi=!isFlex&&g.target>1;
+    const A=area(g.area),isFlex=g.period==="week",multi=!isFlex&&g.target>1&&!g.journal,big=multi&&g.target>8;
     const cnt=multi?(((S.dc||{})[VIEW]||{})[g.id]||0):0,wc=isFlex?weekCount(g,vw):0;
     const on=isFlex?vdone.includes(g.id):dayDone(g,VIEW);
-    const lab=document.createElement(multi?"div":"label");
-    lab.className="gcard"+(on?" done":"")+(editable&&!multi?"":" ro");lab.style.setProperty("--c",A.color);if(!multi)lab.htmlFor="d-"+g.id;
+    const plain=multi||g.journal,lab=document.createElement(plain?"div":"label");
+    lab.className="gcard"+(on?" done":"")+(editable&&!plain?"":" ro");lab.style.setProperty("--c",A.color);if(!plain)lab.htmlFor="d-"+g.id;
+    const chal=g.removed&&g.bonus?`<span>Tag ${Math.round((parse(VIEW)-parse(g.since))/864e5)+1} von ${Math.round((parse(g.removed)-parse(g.since))/864e5)} · Bonus +${g.bonus}</span>`:"";
     const meta=isFlex?`<span>${esc(A.name)}</span><span>${wc}/${g.target} diese Woche</span>${g.dayXp?`<span class="plus">+${g.dayXp}</span>`:""}<span class="plus">+${g.xp} bei ${g.target}/${g.target}</span>`
-      :`<span>${esc(A.name)}</span>${multi?`<span>${cnt}/${g.target} Teile</span>`:""}<span class="plus">+${g.xp}</span>${g.pen?`<span class="minus">−${g.pen}</span>`:""}`;
-    const ctl=multi?`<div class="pips">${Array.from({length:g.target},(_,i)=>`<button ${editable?"":"disabled"} class="${i<cnt?"on":""}" data-i="${i}" aria-label="Teil ${i+1}">${i+1}</button>`).join("")}</div>`
+      :`<span>${esc(A.name)}</span>${multi&&!big?`<span>${cnt}/${g.target} Teile</span>`:""}${g.journal?`<span>${on?"geschrieben":"schreib unten im Journal"}</span>`:""}<span class="plus">+${g.xp}</span>${g.pen?`<span class="minus">−${g.pen}</span>`:""}${chal}`;
+    const ctl=g.journal?`<button class="btn ghost small" type="button">${on?"Lesen":"Schreiben"}</button>`
+      :big?`<div class="counter"><button class="dec" type="button" ${editable?"":"disabled"} aria-label="Eins weniger">−</button><b>${cnt}/${g.target}</b><button class="inc" type="button" ${editable?"":"disabled"} aria-label="Eins mehr">+1</button><button class="inc" type="button" data-n="10" ${editable?"":"disabled"} aria-label="Zehn mehr">+10</button></div>`
+      :multi?`<div class="pips">${Array.from({length:g.target},(_,i)=>`<button ${editable?"":"disabled"} class="${i<cnt?"on":""}" data-i="${i}" aria-label="Teil ${i+1}">${i+1}</button>`).join("")}</div>`
       :`<input type="checkbox" id="d-${g.id}" ${on?"checked":""} ${editable?"":"disabled"}>`;
     lab.innerHTML=`${hexIcon(A.color,on)}<span class="main"><span class="name">${esc(g.name)}</span><span class="meta">${meta}</span></span>${ctl}`;
-    if(multi)lab.querySelectorAll(".pips button").forEach(b=>b.onclick=()=>{
+    if(g.journal)lab.querySelector("button").onclick=()=>{$("journal").focus();$("journalBox").scrollIntoView({behavior:"smooth",block:"center"})};
+    else if(big)lab.querySelectorAll(".counter button").forEach(b=>b.onclick=()=>{
+      if(!editable)return;const nv=Math.max(0,Math.min(g.target,cnt+(b.classList.contains("dec")?-1:+(b.dataset.n||1))));
+      S.dc[VIEW]=S.dc[VIEW]||{};S.dc[VIEW][g.id]=nv;if(nv>=g.target&&cnt<g.target)floatXp(b,"+"+g.xp+" XP");save();renderAll()});
+    else if(multi)lab.querySelectorAll(".pips button").forEach(b=>b.onclick=()=>{
       if(!editable)return;const i=+b.dataset.i,nv=i<cnt?i:i+1;
       S.dc[VIEW]=S.dc[VIEW]||{};S.dc[VIEW][g.id]=nv;if(nv>=g.target&&cnt<g.target)floatXp(b,"+"+g.xp+" XP");save();renderAll()});
     else lab.querySelector("input").onchange=e=>{
@@ -844,6 +866,9 @@ function renderToday(){
     yl.appendChild(el);
   });
 }
+
+let jTimer=null;
+$("journal").oninput=e=>{S.journal=S.journal||{};S.journal[VIEW]=e.target.value;save();clearTimeout(jTimer);jTimer=setTimeout(renderAll,600)};
 
 /* ---- Side Quests ---- */
 function hashStr(s){let h=2166136261;for(const ch of s){h^=ch.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0}
