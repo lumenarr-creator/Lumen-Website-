@@ -542,12 +542,42 @@ function defaults(){
     days:{},weeks:{},prog:{},side:{},sidePool:defaultPool(),checkpoints:defaultCps(),vision:{text:"",areas:{}}};
 }
 function defaultPool(){
-  const q=(name,area,xp,hours)=>({id:uidGen(),name,area,xp,hours});
-  return [q("20 Liegestütze, jetzt","koerper",15,1),q("Ein grosses Glas Wasser trinken","koerper",5,1),q("15 Minuten Spaziergang ohne Handy","mental",15,3),
-    q("Kalt duschen","wille",20,4),q("Eine Sache erledigen, die du aufschiebst","wille",25,3),q("10 Minuten aufräumen","wille",10,2),
-    q("5 Minuten Dankbarkeit im Gebet","glaube",15,3),q("Einen Bibelvers lesen und darüber nachdenken","glaube",15,4),
-    q("Jemandem eine ehrliche, nette Nachricht schreiben","sozial",15,4),q("Eine Idee für dein Business notieren","business",10,2),q("Ein Abo prüfen oder kündigen","finanzen",15,6),q("Heute nichts Unnötiges kaufen","finanzen",15,10),
-    q("Etwas Neues lernen und in 3 Sätzen aufschreiben","geist",15,4)];
+  const q=(area,name,xp,hours)=>({id:uidGen(),name,area,xp,hours});
+  return [q("koerper","30 Liegestütze, jetzt",15,1),
+    q("koerper","10 Min. extra dehnen oder Mobility",15,3),
+    q("koerper","2 Liter Wasser bis heute Abend",15,8),
+    q("koerper","Kein Zucker bis zum Abendessen",20,8),
+    q("koerper","15 Min. zügig gehen statt sitzen",10,3),
+    q("geist","1 Kapitel über Immobilien oder Investieren lesen",20,6),
+    q("geist","Podcast zu Business oder Finanzen hören, 3 Erkenntnisse notieren",20,6),
+    q("geist","Etwas Neues lernen und es in 3 Sätzen erklären",10,4),
+    q("wille","Handy 2 Std. in einen anderen Raum legen",25,4),
+    q("wille","Die unangenehmste Aufgabe des Tages jetzt erledigen",25,3),
+    q("wille","Kalte Dusche heute auf 2 Min. verlängern",20,6),
+    q("wille","Keine Social Media bis 18 Uhr",25,8),
+    q("business","Ein Immobilien-Inserat analysieren: Preis, Miete, Rendite",25,6),
+    q("business","Jemanden kontaktieren, der schon Units besitzt, und eine Frage stellen",30,6),
+    q("business","3 Ideen notieren, wie du deine nächste Unit finanzieren kannst",20,4),
+    q("business","30 Min. extra Deep Work ohne Unterbrechung",20,4),
+    q("business","Ein klares Business-Ziel für diese Woche aufschreiben",10,3),
+    q("finanzen","Ausrechnen, wie viel fehlt, damit deine Frau auf 30 % reduzieren kann",30,6),
+    q("finanzen","Bewusst einen Betrag aufs Sparkonto legen",20,6),
+    q("finanzen","Alle Ausgaben von gestern prüfen",15,4),
+    q("finanzen","Heute nichts Unnötiges kaufen",15,10),
+    q("finanzen","Ein Abo prüfen oder kündigen",15,6),
+    q("mental","5 Min. Stille, nur atmen",10,3),
+    q("mental","Deine Vision für Level 100 laut lesen",15,4),
+    q("mental","Eine Sorge aufschreiben und einen ersten Lösungsschritt dazu",15,4),
+    q("mental","10 Min. Spaziergang ohne Handy",15,3),
+    q("sozial","Deiner Frau ehrlich sagen, wofür du sie schätzt",20,6),
+    q("sozial","Deiner Frau heute etwas abnehmen, ohne dass sie fragt",25,8),
+    q("sozial","Einem Freund schreiben und fragen, wie es ihm wirklich geht",15,6),
+    q("sozial","Jemandem helfen, ohne etwas zurückzuerwarten",25,8),
+    q("glaube","Einen Bibelvers auswendig lernen",20,6),
+    q("glaube","Gezielt für einen anderen Menschen beten",15,4),
+    q("glaube","5 Min. Dankgebet für drei konkrete Dinge",15,3),
+    q("glaube","Einen Psalm laut lesen",10,3),
+    q("glaube","Jemanden mit deinem Glauben ermutigen",25,8)];
 }
 function defaultCps(){
   return [[10,"Fundament"],[20,"Stabil"],[30,"Wachstum"],[40,"Fokus"],[50,"Halbzeit"],[60,"Freiheit"],[70,"Fülle"],[80,"Wirkung"],[90,"Vermächtnis"],[100,"Endlevel: Mein Zielleben"]]
