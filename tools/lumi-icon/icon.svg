@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+<defs>
+<radialGradient id="bg" cx="50%" cy="40%" r="75%"><stop offset="0" stop-color="#2C1A4A"/><stop offset=".6" stop-color="#120D20"/><stop offset="1" stop-color="#08070E"/></radialGradient>
+<linearGradient id="gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".3" stop-color="#FFD66B"/><stop offset="1" stop-color="#C9731F"/></linearGradient>
+<linearGradient id="gem" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFB26B"/><stop offset="1" stop-color="#E2471C"/></linearGradient>
+<radialGradient id="glow" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#FF8A3D" stop-opacity=".5"/><stop offset="1" stop-color="#FF8A3D" stop-opacity="0"/></radialGradient>
+</defs>
+<rect width="1024" height="1024" fill="url(#bg)"/>
+<circle cx="512" cy="560" r="400" fill="url(#glow)"/>
+<path d="M330 250 L370 170 L430 230 L512 140 L594 230 L654 170 L694 250 Z" fill="url(#gold)"/>
+<path d="M512 270 L790 360 L760 640 Q720 830 512 920 Q304 830 264 640 L234 360 Z" fill="url(#gold)"/>
+<path d="M512 330 L728 400 L704 630 Q672 780 512 852 Q352 780 320 630 L296 400 Z" fill="#140E24"/>
+<path d="M512 430 L622 590 L512 760 L402 590 Z" fill="url(#gem)"/>
+<path d="M512 430 L622 590 L512 590 Z" fill="#FFF" opacity=".45"/>
+<path d="M402 590 L512 760 L512 590 Z" fill="#000" opacity=".25"/>
+</svg>
